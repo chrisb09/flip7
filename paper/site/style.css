@@ -1,70 +1,40 @@
-@font-face {
-  font-family: "Space Grotesk";
-  src: url("SpaceGrotesk-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-:root {
-  --ink: #142346;
-  --blue: #244dc5;
-  --slate: #495b77;
-  --line: #dce3f0;
-  --wash: #eff4ff;
-  --sans: Arial, sans-serif;
-  --display: "Space Grotesk", var(--sans);
-  color: var(--ink);
-  font-family: var(--sans);
-  scroll-padding-top: 2rem;
-}
-* { box-sizing: border-box }
-body, h1, h2, h3, figure { margin: 0 }
-a { color: var(--blue); text-underline-offset: .17em }
-a:hover { color: #0c277e }
-:focus-visible { outline: 3px solid #e85a35; outline-offset: 3px }
-.skip { position: absolute; top: -5rem; left: 1rem; padding: 1rem; background: white; z-index: 3 }
+:root { scroll-padding-top: 2rem }
+.skip { position: absolute; top: -5rem; left: 1rem; padding: 1rem; background: var(--paper); z-index: 3 }
 .skip:focus { top: 0 }
-.wrap { width: min(90%, 1170px); margin-inline: auto }
-.bar, .bar a, footer, nav button { display: flex; align-items: center }
-.bar { min-height: 76px; gap: 30px }
-.bar a, .authors a, nav a, footer a { text-decoration: none }
-.bar a { gap: .55rem; font-size: 15px; font-weight: 600 }
-.bar .brand { margin-right: auto; font: 700 23px var(--display); letter-spacing: -.05em; color: var(--ink) }
-.repo { color: var(--slate) }
-.bar a:not(.brand) svg, nav button svg {
+footer, nav button { display: flex; align-items: center }
+.authors a, nav a, footer a { text-decoration: none }
+nav button svg {
   width: 20px; height: 20px; fill: none; stroke: currentColor;
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
-.pdf { color: white; background: var(--blue); padding: 12px 19px; border-radius: 8px }
-.pdf:hover { background: #193ca4; color: white }
-.cover { background: var(--wash); border-block: 1px solid #e1e9fa }
+.cover { background: var(--wash); border-block: 1px solid var(--line) }
 .cover .wrap {
   display: grid;
-  grid-template-columns: 63% 37%;
+  grid-template-columns: 65% 35%;
   align-items: center;
-  padding-block: 32px;
+  padding-block: 34px;
 }
-.hand { grid-area: 1 / 2 / 3; width: 100%; height: auto }
+.hand { grid-area: 1 / 2 / 4; width: 100%; height: auto }
 .title { align-self: end }
-h1, h2, h3 { font-family: var(--display); text-wrap: balance; color: var(--ink) }
-h1 { font-size: clamp(36px, 5.3vw, 70px); letter-spacing: -.06em; line-height: 1.08 }
-.title p { font-size: clamp(18px, 2.03vw, 27px); letter-spacing: -.025em; color: #3c5378; margin: 14px 0 0 }
-.authors { display: flex; align-self: start; gap: clamp(21px, 3vw, 44px); margin-top: 46px }
-.authors > * { font: 700 clamp(14px, 1.23vw, 17px) var(--display); color: var(--ink); letter-spacing: -.025em }
+.title p { font-size: clamp(17px, 1.6vw, 21px); letter-spacing: -.02em; color: var(--slate); margin: 10px 0 0 }
+.authors { display: flex; align-self: start; gap: clamp(16px, 2vw, 30px); margin-top: 26px }
+.authors > * { font: 600 clamp(14px, 1.2vw, 16px)/1.35 var(--sans); color: var(--ink); letter-spacing: -.025em }
+.actions { align-self: start }
 .authors a:hover { color: var(--blue) }
 .authors svg { width: .87em; height: .87em; color: var(--blue); margin-left: .4em; vertical-align: -.09em }
 .authors span { display: block; font: 400 clamp(12px, 1.07vw, 14px)/1.55 var(--sans); letter-spacing: 0; color: var(--slate) }
 .authors span:first-of-type { margin-top: .4em }
 main.wrap {
   display: grid;
-  grid-template-columns: 23% minmax(0, 755px);
+  grid-template-columns: 23% minmax(0, 70ch);
   column-gap: 8%;
   align-items: start;
-  padding-block: 58px 80px;
+  padding-block: 48px 80px;
 }
 nav { position: sticky; top: 26px; max-height: calc(100dvh - 45px); overflow: auto; padding: 5px }
-nav h2, nav button { font: 700 20px var(--display); letter-spacing: -.03em }
+nav h2, nav button { font: 600 16px/1.4 var(--sans); letter-spacing: -.015em }
 nav h2 { margin-bottom: 18px }
-nav button { display: none; color: inherit; border: 0; background: white; width: 100%; padding: 12px 0; justify-content: space-between }
+nav button { display: none; color: inherit; border: 0; background: var(--paper); width: 100%; padding: 12px 0; justify-content: space-between }
 nav a {
   display: block; padding: 9px 5px 9px 17px; color: var(--slate);
   border-left: 2px solid var(--line); font-size: 15px; line-height: 1.4;
@@ -72,8 +42,8 @@ nav a {
 }
 nav a[aria-current] { color: var(--blue); border-color: var(--blue); font-weight: bold }
 nav a:hover { color: var(--blue); background: var(--wash) }
-article { color: #24314a; font: 19px/1.72 Georgia, "Liberation Serif", serif; overflow-wrap: anywhere }
-article h2 { font-size: 36px; letter-spacing: -.045em; line-height: 1.15; margin-bottom: 23px }
+article { font: 19px/1.72 var(--display); overflow-wrap: anywhere }
+article h2 { font-size: 36px; line-height: 1.15; margin-bottom: 23px }
 article h3 { font-size: 25px; letter-spacing: -.032em; line-height: 1.24; margin: 37px 0 16px }
 article p { margin: 0 0 1.1em; text-wrap: pretty }
 .level2 + .level2 { margin-top: 46px; border-top: 1px solid var(--line); padding-top: 44px }
@@ -87,7 +57,7 @@ article a[data-reference]:hover, .citation:hover { text-decoration: underline }
 math { font-size: .98em; max-width: 100%; overflow-x: auto }
 math[display="block"] { margin: 1em auto; padding: .3em; background: var(--wash) }
 figure, div[id^="tab:"] { margin-block: 34px }
-figure img { display: block; width: 100%; height: auto }
+figure img { display: block; width: 100%; height: auto; background: white }
 figure a { display: block; cursor: zoom-in }
 figcaption, .caption { color: var(--slate); font: 15px/1.55 var(--sans) }
 figcaption { margin-top: 14px }
@@ -96,9 +66,9 @@ table { border-collapse: collapse; width: 100%; font: 15px/1.45 var(--sans); fon
 td, th { padding: .65em .75em; white-space: nowrap; border-bottom: 1px solid var(--line) }
 [id="tab:matrix"] table { font-size: 13px }
 [id="tab:matrix"] :is(td, th) { padding-inline: .5em }
-th { background: #e6edfe; color: var(--ink) }
-tbody tr:nth-child(even) { background: #f6f8fc }
-tbody tr:hover { background: #e9f5f4 }
+th { background: var(--wash); color: var(--ink) }
+tbody tr:nth-child(even) { background: color-mix(in srgb, var(--wash) 55%, var(--paper)) }
+tbody tr:hover { background: var(--wash) }
 td strong { color: var(--blue) }
 #references li { margin-bottom: 1em; padding-left: .4em; font-size: .93em }
 li:target, .scroll:focus-visible { background: var(--wash) }
@@ -111,16 +81,13 @@ footer { border-top: 1px solid var(--line); justify-content: space-between; padd
 }
 @media (max-width: 800px) {
   :root { scroll-padding-top: 70px }
-  .bar { min-height: 65px; gap: 16px }
-  .bar .brand { font-size: 20px }
-  .brand svg { width: 30px }
-  .bar .pdf { font-size: 14px; padding: 10px 12px }
   .cover .wrap { grid-template-columns: 62% 38%; padding-block: 24px }
   .hand { grid-row: 1 }
   .title { align-self: center }
   .authors { grid-column: 1/-1; justify-content: space-between; margin-top: 18px }
+  .actions { grid-column: 1/-1 }
   main.wrap { display: block; padding-block: 0 40px }
-  nav { position: relative; top: 0; background: white; padding: 0; border-bottom: 1px solid var(--line); margin-bottom: 30px; z-index: 1 }
+  nav { position: relative; top: 0; background: var(--paper); padding: 0; border-bottom: 1px solid var(--line); margin-bottom: 30px; z-index: 1 }
   nav:has(button:not([hidden])) { position: sticky }
   nav:has(button:not([hidden])) h2, nav button:not([hidden])[aria-expanded="false"] + div { display: none }
   nav button:not([hidden]) { display: flex; font-size: 17px }
@@ -133,18 +100,23 @@ footer { border-top: 1px solid var(--line); justify-content: space-between; padd
   .level2 + .level2 { margin-top: 32px; padding-top: 32px }
 }
 @media (max-width: 600px) {
-  .bar .repo { display: none }
-  .cover .wrap { display: flex; flex-direction: column; padding: 18px 0 27px }
-  .hand { order: -1; width: min(54%, 210px) }
+  .cover .wrap { display: flex; flex-direction: column; padding: 12px 0 25px }
+  .hand { order: -1; width: min(45%, 210px) }
+  .actions { align-self: center }
   .title { text-align: center; margin: 8px 0 6px }
   h1 { font-size: 8.4vw }
   .title p { margin-top: 10px; text-wrap: balance; line-height: 1.3 }
   .authors { width: 100%; display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); text-align: center }
-  .authors > * { font-size: 14px; text-wrap: balance }
+  .authors > * { font-size: 14px; text-wrap: balance; min-width: 0; overflow-wrap: anywhere }
   .authors span:last-child { display: none }
   .authors span { line-height: 1.3; font-size: 12px }
   figure, div[id^="tab:"] { margin-block: 24px }
   math[display="block"], math:has(mrow > :nth-child(9)) { font-size: min(.98em, 3.95vw) }
+}
+@media (max-width: 360px) {
+  .authors { grid-template-columns: 1fr; gap: 10px }
+  .authors span:first-of-type { margin-top: 0 }
+  footer { font-size: 13px }
 }
 @media print {
   .bar, nav, footer, .hand, .skip { display: none }

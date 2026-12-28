@@ -10,7 +10,7 @@ results are unchanged. Run the commands below from `flip7/paper/`.
 ## Read or rebuild
 
 Open `site/index.html` directly or copy the entire `site/` directory to a
-static host. All fonts, figures and the PDF are local. Author email addresses
+static host. The site uses system fonts, local figures and a local PDF. Author email addresses
 are optional in `flip7.tex`. To rebuild both from the supplied tables and
 figures, edit `flip7.tex`, `references.tex` or `web/`, then run:
 
@@ -21,7 +21,7 @@ python3 website.py
 This requires TeX Live with `IEEEtran`, pdfLaTeX, `latexmk`, Pandoc 3
 (tested with 3.1.8), Poppler's `pdftocairo` and Python's `beautifulsoup4`.
 The builder checks the sections, equations, figures, table rows, and internal
-references. Space Grotesk is bundled under the [SIL Open Font License](web/OFL.txt).
+references. `web/base.css` and `web/theme.js` also style the paper index.
 For PDF alone: `latexmk -pdf -interaction=nonstopmode -halt-on-error flip7.tex`.
 
 ## Analyze the supplied simulations

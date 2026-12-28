@@ -11,7 +11,10 @@
   <meta name="citation_author" content="Thomas Norrenbrock">
   <meta name="citation_author" content="Tobias H. Brinkmann">
   <meta name="citation_pdf_url" content="https://paper.christian-f-brinkmann.de/flip7/flip7.pdf">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body id="top">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -21,25 +24,17 @@
   </svg>
   <a class="skip" href="#abstract">Skip to paper</a>
   <header>
-    <div class="bar wrap">
-      <a class="brand" href="#top">
-        <svg width="35" height="38" viewBox="0 0 36 38" aria-hidden="true">
-          <rect x="4" y="6" width="20" height="27" rx="3" fill="#85aae9" transform="rotate(-16 14 19)"/>
-          <g transform="rotate(10 22 18)">
-            <rect x="11" y="3" width="22" height="30" rx="4" fill="var(--blue)" stroke="white" stroke-width="2"/>
-            <path fill="white" d="M16 11h12v3l-6 12h-4l6-12h-8z"/>
-          </g>
+    <div class="bar wrap" role="navigation" aria-label="Main navigation">
+      <a class="brand" href="https://christian-f-brinkmann.de/" aria-label="Christian F. Brinkmann"><span>Christian F. Brinkmann</span></a>
+      <a href="https://projects.christian-f-brinkmann.de/">Projects</a>
+      <a href="https://paper.christian-f-brinkmann.de/" aria-current="location">Papers</a>
+      <a href="mailto:kontakt@christian-f-brinkmann.de">Contact</a>
+      <button class="theme" type="button" aria-label="Dark mode" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+          <path class="moon" d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z"/>
         </svg>
-        Flip 7 Study
-      </a>
-      <a class="repo" href="https://github.com/chrisb09/flip7">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/></svg>
-        Repository
-      </a>
-      <a class="pdf" href="flip7.pdf" download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-        Download PDF
-      </a>
+      </button>
     </div>
     <div class="cover">
       <div class="wrap">
@@ -49,6 +44,10 @@
         </div>
         <img class="hand" src="hand.svg" alt="" width="480" height="340">
         <div class="authors"><div>Christian F. Brinkmann</div><div>Thomas Norrenbrock<span>Leibniz University Hannover</span><span>Hannover, Germany</span></div><div>Tobias H. Brinkmann<span>NORD/LB</span><span>Hannover, Germany</span></div></div>
+        <div class="actions">
+          <a class="primary pdf" href="flip7.pdf" download>Download PDF</a>
+          <a class="repo" href="https://github.com/chrisb09/flip7">Code and data</a>
+        </div>
       </div>
     </div>
   </header>
