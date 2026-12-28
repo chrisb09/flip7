@@ -1,0 +1,89 @@
+\section{A two-stage elimination tournament}\label{sec:knockout}
+The original pool experiment counts wins in unrelated games. An
+elimination event poses a different question: can a player qualify
+and then win against other qualifiers?
+
+\subsection{From a convention listing to a reproducible bracket}
+PAX West 2026 advertised a maximum of 36 players, six-player games
+and two rounds of single elimination \cite{pax}. This is a convention
+listing, not a publisher-wide tournament standard. We infer the
+advancement rule for a full event: shuffle 36 entrants into six tables,
+advance one winner per table, reshuffle the six finalists and play a
+fresh game with scores reset. Each entrant uses the same policy throughout.
+
+The field contains six copies of each of six policies. Several copies of
+one policy can qualify. We require a unique winner: if the leaders tie
+at or above 200, all six players continue until one leads. This follows
+the publisher's FAQ for ties above 200 \cite{op} and explicitly extends
+it to exactly 200. The sequential turn order and limited score information
+of the simulator still apply.
+
+\subsection{Advancement and titles}
+For an entrant the title probability is
+\[
+ P(\text{title})=P(\text{advance})\,P(\text{win final}\mid\text{advance}).
+\]
+If entrants were interchangeable, each would advance with probability
+$1/6$ and win the event with probability $1/36=2.78\%$. Squaring a
+policy's observed qualification rate instead would assume that it
+faces equally difficult competition at both stages.
+
+\begin{center}
+\captionof{table}{Two-stage 36-player elimination pilot (6,000 brackets,
+42,000 games; 36,000 entrants per policy). Intervals are 95\% normal
+margins using each 36-player bracket as a cluster. $\text{Adv}^2$
+squares the Stage~1 advancement rate; Share is the percentage of the
+6,000 tournament titles won by any copy of that policy.}
+\label{tab:knockout}
+\small\sffamily\setlength{\tabcolsep}{5pt}\rowcolors{2}{mist}{white}
+\begin{tabular}{lrrrrr}
+\toprule Policy & Advance (\%) & Final $\mid$ adv.\ (\%) & Title (\%) & $\text{Adv}^2$ (\%) & Share (\%)\\
+\midrule
+\csname @@input\endcsname bracket_rows.tex
+\bottomrule
+\end{tabular}
+\end{center}
+
+\fullplot{bracket}{Stage~1 advancement and Stage~2 conditional final win
+rates (left), and observed title rate versus naive squared advancement
+(right) across 6,000 simulated 36-player brackets. Bars show 95\%
+cluster intervals.}{fig:bracket}
+
+Table~\ref{tab:knockout} and Figure~\ref{fig:bracket} show a clear split
+between the top rules and the two weaker baselines. Number-only 25 +SC
+won 22.2\% of tournaments (3.70\% per entrant $\pm$ 0.18\,pp), followed
+closely by full-score 29 +SC (20.9\%, 3.48\% $\pm$ 0.17\,pp) and
+one-step gain (20.5\%, 3.41\% $\pm$ 0.17\,pp). Full-score 27 +SC took
+18.3\% (3.05\% $\pm$ 0.16\,pp), whereas Gemini +SC (10.4\%, 1.73\% $\pm$
+0.13\,pp) and 26 plain (7.8\%, 1.29\% $\pm$ 0.11\,pp) trailed well below
+the $2.78\%$ symmetric benchmark. Because the individual intervals of the
+top three policies overlap, this sample does not cleanly order them
+against one another, even though all three lead the weaker tiers by wide
+margins.
+
+\subsection{Selection into the final and tie resolution}
+Stage~1 filters out weaker entrants, changing the field a qualifier
+faces in the final. Together, the top four policies filled 75.0\% of
+final seats (versus 66.7\% of Stage~1 entrants) and won 81.9\% of all
+titles. Every policy consequently had a negative point estimate for the
+selection gap $P(\text{win final}\mid\text{advance})-P(\text{advance})$.
+For number-only 25 +SC, the conditional win rate dropped from 19.81\%
+to 18.66\%, a gap of $-1.14$\,pp (95\% cluster CI: $-2.05$ to
+$-0.24$\,pp), pulling its observed title rate from the naive squared
+prediction of 3.92\% down to 3.70\%. Even with six copies entered,
+number-only 25 +SC had zero finalists in 1,380 of 6,000 brackets
+(23.0\%) and averaged 1.54 finalists when present; 26 plain missed the
+final altogether in 2,750 brackets (45.8\%).
+
+Stage~1 tables averaged 7.91 rounds and finals 7.83 rounds, with a mean
+champion score of 216.93. Ties at or above 200 occurred in 252 of
+36,000 Stage~1 games (0.70\%, adding 279 tiebreaker rounds) and in 45 of
+6,000 finals (0.75\%, adding 52 rounds). Extending the game allowed a
+trailing player outside the initial tie to overtake and win in 27
+Stage~1 games and 2 finals.
+
+\noteBox{Modeled tournament scope.}{The bracket format is inferred from
+a convention listing rather than a universal publisher standard, and the
+six-by-six policy roster is a synthetic test field. As in the earlier
+multiplayer experiments, the underlying simulator retains sequential turn
+order and resets policy score state at the start of every round.}

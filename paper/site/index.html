@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When to Stop in Flip 7: Exact Solo Theory and Multiplayer Simulation</title>
+  <link rel="canonical" href="https://paper.christian-f-brinkmann.de/flip7/">
+  <meta name="description" content="An exact solo analysis and simulations of Flip 7 at tables of three to 18 players. Compare stopping rules, win rates and the risk of busting.">
+  <meta name="citation_title" content="When to Stop in Flip 7: Exact Solo Theory and Multiplayer Simulation">
+  <meta name="citation_author" content="Christian F. Brinkmann">
+  <meta name="citation_author" content="Thomas Norrenbrock">
+  <meta name="citation_author" content="Tobias H. Brinkmann">
+  <meta name="citation_pdf_url" content="https://paper.christian-f-brinkmann.de/flip7/flip7.pdf">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mail" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+      <rect x="1.5" y="3.5" width="17" height="13" rx="2.5"/><path d="m2 5 8 6 8-6"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#abstract">Skip to paper</a>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="#top">
+        <svg width="35" height="38" viewBox="0 0 36 38" aria-hidden="true">
+          <rect x="4" y="6" width="20" height="27" rx="3" fill="#85aae9" transform="rotate(-16 14 19)"/>
+          <g transform="rotate(10 22 18)">
+            <rect x="11" y="3" width="22" height="30" rx="4" fill="var(--blue)" stroke="white" stroke-width="2"/>
+            <path fill="white" d="M16 11h12v3l-6 12h-4l6-12h-8z"/>
+          </g>
+        </svg>
+        Flip 7 Study
+      </a>
+      <a class="repo" href="https://github.com/chrisb09/flip7">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/></svg>
+        Repository
+      </a>
+      <a class="pdf" href="flip7.pdf" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Download PDF
+      </a>
+    </div>
+    <div class="cover">
+      <div class="wrap">
+        <div class="title">
+          <h1>When to Stop in Flip 7</h1>
+          <p>Exact Solo Theory and Multiplayer Simulation</p>
+        </div>
+        <img class="hand" src="hand.svg" alt="" width="480" height="340">
+        <div class="authors"><div>Christian F. Brinkmann</div><div>Thomas Norrenbrock<span>Leibniz University Hannover</span><span>Hannover, Germany</span></div><div>Tobias H. Brinkmann<span>NORD/LB</span><span>Hannover, Germany</span></div></div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Table of contents">
+      <h2>Contents</h2>
+      <button hidden type="button" aria-expanded="false" aria-controls="sections">
+        Contents <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="sections"><a href="#abstract">Abstract</a><a href="#introduction">Introduction</a><a href="#related-work">Related Work</a><a href="#rules-policies-and-simulation-design">Rules, Policies, and Simulation Design</a><a href="#exact-solo-theory">Exact Solo Theory</a><a href="#multiplayer-cutoffs">Multiplayer Cutoffs</a><a href="#mixed-policies-and-matchups">Mixed Policies and Matchups</a><a href="#practical-recommendations-and-limits">Practical Recommendations and Limits</a><a href="#appendix">Appendix</a><a href="#acknowledgment">Acknowledgment</a><a href="#references">References</a></div>
+    </nav>
+    <article><section class="level2" id="abstract">
+<h2>Abstract</h2>
+<p>We study when to stop drawing in <em>Flip 7</em>. Our solo model treats Freeze and Flip Three as inert in the standard 94-card deck. Exact dynamic programming yields a maximum expected round score of 22.250 points. A simple rule earns 22.153 points per round (99.6% of the optimum): stop when the number cards sum to at least 25, ignoring modifiers, but keep drawing while holding Second Chance.</p>
+<p>We analyze 993.18 million multiplayer games at tables of three to 18 players. Against opponents using uniformly sampled number-only cutoffs from 15 to 40 with the same override, a simple rule works well: add one point to 24 for each pair of players, up to 29. Compared with a fixed cutoff of 27, this raises the win rate by 0.143 percentage points and the bust rate per round by 2.01 percentage points, weighting table sizes equally. When opponents also use full-score and plain rules, the selected number-only rule with the override beats its full-score counterpart by 1.045 percentage points. Against a mixed pool of nine policies, a number-only cutoff of 26 with the Second Chance override wins most often among four candidates. These results depend on the opponents, how players target action cards, and the exclusion of banked scores from decisions.</p>
+<div class="IEEEkeywords">
+<p>Flip 7, optimal stopping, push-your-luck games, dynamic programming, Monte Carlo simulation, multiplayer race games.</p>
+</div>
+</section>
+<section class="level2" id="introduction">
+<h2>Introduction</h2>
+<p>Suppose you hold 29 points and a <em>Second Chance</em> (SC) card in <em>Flip 7</em> <a class="citation" data-cites="op" href="#ref-1">[1]</a>. Should you draw again? Without protection, drawing a duplicate number card erases your round score. With SC, a duplicate uses up your protection but leaves you with 29 points. In our simplified solo model, you can then stop. If you were prepared to bank 29 points, you risk none of them by drawing while protected.</p>
+<p>At a multiplayer table, each draw changes the shared deck and may introduce a <em>Freeze</em> or <em>Flip Three</em> action that affects the race to 200 points. Even without protection, two hands with the same score can call for different decisions. Consider two 24-point hands with no modifiers or SC: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>11</mn><mo>,</mo><mn>12</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1,11,12\}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>7</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>9</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{7,8,9\}</annotation></semantics></math>⁠. Removing either hand from a full deck leaves 21 duplicates among 91 cards. Drawing an 11 or 12 would bust the first hand but add points to the second. If we assign zero immediate gain to Freeze and Flip Three, the expected gain from one draw is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>66</mn><mi>/</mi><mn>91</mn><mo>≈</mo><mo>−</mo><mn>0.725</mn></mrow><annotation encoding="application/x-tex">-66/91\approx-0.725</annotation></semantics></math> points for the first hand and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>6</mn><mi>/</mi><mn>91</mn><mo>≈</mo><mo>+</mo><mn>0.066</mn></mrow><annotation encoding="application/x-tex">+6/91\approx+0.066</annotation></semantics></math> points for the second.</p>
+<p>A practical stopping heuristic should be usable without tracking every unseen card. We ask how closely simple policies approach the exact solo benchmark and how their multiplayer performance varies with the objective, table size, and opponent policies. A cutoff policy draws below <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> and stops at or above it. The suffix <strong>+SC</strong> overrides a voluntary stop whenever protection is held; <em>plain</em> policies still use SC to cancel duplicates.</p>
+</section>
+<section class="level2" id="related-work">
+<h2>Related Work</h2>
+<p>Dice games pose similar stopping problems. Neller and Presser <a class="citation" data-cites="pig" href="#ref-2">[2]</a> solved two-player <em>Pig</em> by accounting for both players’ banked scores. Their analysis explains why “hold at 20” works well early in the game but can fail when a player trails or defends a lead. Zhu and Ma <a class="citation" data-cites="dice" href="#ref-3">[3]</a> and Zhu et al. <a class="citation" data-cites="simultaneous" href="#ref-4">[4]</a> used reinforcement learning to study two-dice and simultaneous multiplayer <em>Pig</em>, respectively. Glenn and Aloi <a class="citation" data-cites="cantstop" href="#ref-5">[5]</a> compared practical heuristics for <em>Can’t Stop</em>, where the large state space complicates exact analysis.</p>
+<p>Two independent online studies examine <em>Flip 7</em> directly. Murch <a class="citation" data-cites="murch" href="#ref-6">[6]</a> estimated a simplified solo expectation of 22.232 points, suggested standing near 23 as a rough guide, and observed that higher solo round means could correspond to lower win rates at four- and six-player tables. Van den Ende <a class="citation" data-cites="dirck" href="#ref-7">[7]</a> simulated four-player games against opponents whose cutoffs were drawn uniformly from 1 to 50. A cutoff near 25 worked well when players continued drawing under SC. He also tested adjusting the cutoff by 10% of the difference between the highest opponent score and the player’s own score.</p>
+<p>We build on these results by deriving an exact finite-deck benchmark. We distinguish the automatic use of SC to cancel a duplicate from the decision to keep drawing while protected. We also compare two stopping criteria: the undoubled sum of the number cards and the modified hand score. In multiplayer games, we examine how table size and opponent policies affect mean final score, the probability of reaching 200, and the probability of winning.</p>
+</section>
+<section class="level2" id="rules-policies-and-simulation-design">
+<h2>Rules, Policies, and Simulation Design</h2>
+<section class="level3" id="deck-scoring-and-policies">
+<h3>Deck, Scoring, and Policies</h3>
+<p>The 94-card deck contains one zero card (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w_0=1</annotation></semantics></math>) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>v</mi></msub><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">w_v=v</annotation></semantics></math> copies of rank <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">v=1,\ldots,12</annotation></semantics></math> (79 number cards in total), six modifiers (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>2</mn><mo>,</mo><mo>+</mo><mn>4</mn><mo>,</mo><mo>+</mo><mn>6</mn><mo>,</mo><mo>+</mo><mn>8</mn><mo>,</mo><mo>+</mo><mn>10</mn><mo>,</mo><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">+2,+4,+6,+8,+10,\times 2</annotation></semantics></math>), and three copies each of SC, Freeze, and Flip Three <a class="citation" data-cites="op" href="#ref-1">[1]</a>. For a hand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>⁠, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi mathvariant="normal">N</mi></msub><annotation encoding="application/x-tex">H_{\mathrm{N}}</annotation></semantics></math> be the set of distinct numbers held, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">|</mo><msub><mi>H</mi><mi mathvariant="normal">N</mi></msub><mo form="postfix" stretchy="true">|</mo></mrow></mrow><annotation encoding="application/x-tex">k=|H_{\mathrm{N}}|</annotation></semantics></math> their count, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mo>∑</mo><mrow><mi>v</mi><mo>∈</mo><msub><mi>H</mi><mi mathvariant="normal">N</mi></msub></mrow></msub><mi>v</mi></mrow><annotation encoding="application/x-tex">r=\sum_{v\in H_{\mathrm{N}}}v</annotation></semantics></math> their sum. With multiplier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">m\in\{1,2\}</annotation></semantics></math> and additive modifiers totaling <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>⁠, the modified hand score is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>H</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>m</mi><mi>r</mi><mo>+</mo><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">s(H) = m r + b.</annotation></semantics></math> Collecting seven distinct numbers ends the round for everyone and earns the collector a 15-point bonus, which the multiplier does not affect. An unprotected duplicate causes a bust and scores zero for the round. A protected player discards both the duplicate and SC and keeps all scoring cards.</p>
+<p>The focal policies are:</p>
+<ul>
+<li><p><strong>Full-score cutoffs:</strong> The plain rule draws when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>H</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>&lt;</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">s(H)&lt;c</annotation></semantics></math>⁠. The +SC rule also draws whenever the player holds SC.</p></li>
+<li><p><strong>Number-only cutoffs:</strong> Both variants use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&lt;</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">r&lt;c</annotation></semantics></math> as the cutoff test. Players still bank the full score, including any bonus.</p></li>
+<li><p><strong>Hand-aware one-step gain:</strong> Draw if the expected change in score from one draw, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>H</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">G(H)</annotation></semantics></math>⁠, is nonnegative. The calculation removes only the player’s scoring cards and any held SC from the 94-card deck. It accounts for busts, protection, modifiers, and the seven-number bonus. Freeze and Flip Three contribute zero immediate gain.</p></li>
+<li><p><strong>Bellman-optimal policy:</strong> Use dynamic programming (DP) to maximize the expected solo round score in each state.</p></li>
+<li><p><strong>Baselines:</strong> <em>Always draw</em> (never stop voluntarily) and <em>Coin flip</em> (draw with probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math> at a voluntary decision).</p></li>
+</ul>
+</section>
+<section class="level3" id="experimental-designs-and-verification">
+<h3>Experimental Designs and Verification</h3>
+<p>Table <a data-reference="tab:designs" data-reference-type="ref" href="#tab:designs">1</a> summarizes the experiments. Multiplayer games use a single deck and interleaved turns <a class="citation" data-cites="op" href="#ref-1">[1]</a>. Each player keeps the same policy throughout a game.</p>
+<ol>
+<li><p><strong>Exact solo DP:</strong> We used backward induction on the 88 effective cards that remain after omitting the three Freeze and three Flip Three cards. Simulated means for 18 archived full-score policies (200,000 rounds each) and four new number-only checks (100,000 rounds each) were within 1.72 and 1.40 standard errors (SEs) of their exact values, respectively. Four additional full-score checks tested cutoffs 26 and 32 with and without the +SC override (100,000 rounds each). Full-score 26 plain averaged 20.494 points against an exact mean of 20.644, a discrepancy of 3.30 SEs using the exact score variance. Repeating all four checks with a fresh seed reduced that discrepancy to 1.60 SEs; the largest discrepancy on repetition was 1.86 SEs. Results using <code>double</code> and <code>long double</code> agreed within <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.3\times10^{-13}</annotation></semantics></math>⁠. An independent recurrence averaged over modifier placements to evaluate number-only cutoffs 1–57 and Always draw. For cutoffs 24–32, with and without +SC, all five shared statistics agreed with the full-state DP within <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3\times10^{-14}</annotation></semantics></math>⁠.</p></li>
+<li><p><strong>Number-only sweep:</strong> For each table size <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>3</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">N=3,\ldots,18</annotation></semantics></math>⁠, we independently assigned each seat a uniform random cutoff from 15 through 40, always with +SC. Each cutoff has about ten million appearances per size.</p></li>
+<li><p><strong>Four-family sweep:</strong> We repeated the design with seats sampled uniformly from all 104 combinations of cutoff, score basis (number-only or full), and SC rule (plain or +SC). This gives about 2.25 million appearances per combination per size. All four families face the same distribution of opponents.</p></li>
+<li><p><strong>Matched tables:</strong> At each size, we tested four candidates on the same 100,000 lineups: number-only 25 and 26, full-score 27 (all +SC), and one-step gain. Each lineup uses a uniformly random focal seat. Opponents independently sample one of nine policies with equal probability: the four candidates, Always draw, Coin flip, full-score 25 plain, full-score 30 +SC, and number-only 30 +SC.</p></li>
+<li><p><strong>Three-player matchups:</strong> We tested the same four candidates against two opponents who both used Always draw, full-score 26 plain, or one-step gain. Each candidate occupied each seat 33,333 times per opponent policy.</p></li>
+</ol>
+<div id="tab:designs"><p class="caption" id="table-1">Table 1. Study Designs and Sample Sizes.</p>
+<div aria-labelledby="table-1" class="scroll" role="region" tabindex="0"><table aria-labelledby="table-1">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th style="text-align: left;">Scope</th>
+<th style="text-align: right;">Scale</th>
+<th style="text-align: right;">Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Exact solo DP</td>
+<td style="text-align: left;">Full 24–32; num. 1–57</td>
+<td style="text-align: right;">3.40M</td>
+<td style="text-align: right;">States visited</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number-only</td>
+<td style="text-align: left;">26 rules, 3–18 players</td>
+<td style="text-align: right;">518,728,105</td>
+<td style="text-align: right;">Games</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Four families</td>
+<td style="text-align: left;">104 rules, 3–18 players</td>
+<td style="text-align: right;">466,855,292</td>
+<td style="text-align: right;">Games</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Matched pool</td>
+<td style="text-align: left;">4 candidates, 3–18 players</td>
+<td style="text-align: right;">6,400,000</td>
+<td style="text-align: right;">Games</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3P matchups</td>
+<td style="text-align: left;">4 candidates, 3 opponent rules</td>
+<td style="text-align: right;">1,199,988</td>
+<td style="text-align: right;">Games</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section class="level3" id="multiplayer-mechanics">
+<h3>Multiplayer Mechanics</h3>
+<p>Each player receives one opening card unless an earlier action has already put that player out of the round. Active players then take turns drawing or stopping. The starting seat rotates one place each round. The undealt deck carries over between rounds. When it runs out, only discards are shuffled; even busted players’ displayed cards stay in place.</p>
+<p>Freeze makes the target stop for the round and preserves the hand score. Flip Three forces three draws unless the target busts or collects seven distinct numbers. SC takes effect immediately. Other actions drawn during the sequence resolve afterward in draw order if the target survives and the round continues. The game ends when a round finishes with a unique leader at 200 points or more. If the leaders tie, all players continue.</p>
+<p>By default, Freeze and Flip Three target the active opponent with the highest modified hand score, or the player who drew the card if no opponent remains active. An extra SC goes to the active opponent with the lowest hand score among those without SC. If no one qualifies, the card is discarded. Ties favor the lowest original seat index. In the mixed pool, Coin flip chooses uniformly among its eligible action targets, including itself for Freeze and Flip Three. Players may stay only if they have a card in front of them. Neither stopping nor targeting uses cumulative scores.</p>
+<p>The publisher recommends a second deck above 18 players <a class="citation" data-cites="op" href="#ref-1">[1]</a>. Even with 18 or fewer, the draw and discard piles can both run out. A second problem occurs when only spare SC cards circulate among protected players. A duplicate shared by the remaining players can also circulate repeatedly as SC cancels it. We end the round and bank surviving hands if a requested draw finds both piles empty, a refill contains only SC with no eligible recipient, or a player would draw the round’s 513th card. These are study conventions. We record all three cases and check sensitivity by excluding affected games.</p>
+<p>We replayed 2,500 Python games in C++ using the same card orders and random choices, including 100 stress tests with 18 Always draw players. Final scores, round counts, and per-seat counts of busts, seven-number finishes, and rounds without a draw agreed. The 18,108 rounds included 19 tied leads at or above 200 and 170 early endings under our conventions (143 empty, 21 SC-only, six at the draw limit).</p>
+</section>
+<section class="level3" id="statistical-estimation">
+<h3>Statistical Estimation</h3>
+<p>We report pointwise 95% Monte Carlo confidence intervals (CIs) using the normal approximation (estimate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1.96</mn></mrow><annotation encoding="application/x-tex">\pm 1.96</annotation></semantics></math> SE) <a class="citation" data-cites="morris" href="#ref-8">[8]</a>. Each sweep divides games at each size into 200 independent blocks of nearly equal length. Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>g</mi><mi>c</mi></mrow></msub><annotation encoding="application/x-tex">A_{gc}</annotation></semantics></math> count appearances of policy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> in block <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mrow><mi>g</mi><mi>c</mi></mrow></msub><annotation encoding="application/x-tex">W_{gc}</annotation></semantics></math> count its wins. For each table size, we estimate the win probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>c</mi></msub><annotation encoding="application/x-tex">p_c</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>g</mi></msub><msub><mi>W</mi><mrow><mi>g</mi><mi>c</mi></mrow></msub><mi>/</mi><msub><mo>∑</mo><mi>g</mi></msub><msub><mi>A</mi><mrow><mi>g</mi><mi>c</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\hat p_c=\sum_g W_{gc}/\sum_g A_{gc}</annotation></semantics></math>⁠. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> blocks, we estimate covariance by summing products of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>W</mi><mrow><mi>g</mi><mi>c</mi></mrow></msub><mo>−</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><msub><mi>A</mi><mrow><mi>g</mi><mi>c</mi></mrow></msub><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><msub><mo>∑</mo><mi>g</mi></msub><msub><mi>A</mi><mrow><mi>g</mi><mi>c</mi></mrow></msub></mrow><annotation encoding="application/x-tex">(W_{gc}-\hat p_c A_{gc})/\sum_g A_{gc}</annotation></semantics></math> for the two policies within each block and multiplying by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>/</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>B</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">B/(B-1)</annotation></semantics></math>⁠. This keeps all seats in a game together. We weight sizes equally within each reported range and sum their variances with squared weights. Conditional win rates divide the weighted win rate by the weighted rate of reaching 200.</p>
+<p>Maxima over the entire sample are descriptive. For a separate test, we select cutoffs using blocks 1–100 and evaluate those choices on blocks 101–200. The intervals condition on the selected rules and measure simulation error. They do not account for multiple comparisons or uncertainty about how people play.</p>
+<p>We estimate matched-pool SEs from paired differences within lineups. Each candidate starts with the same shuffle and focal seat, but play can diverge. For controlled matchups, we subtract the opponents’ mean win indicator from the focal player’s win indicator in each game and pool these differences across seats.</p>
+</section>
+</section>
+<section class="level2" id="exact-solo-theory">
+<h2>Exact Solo Theory</h2>
+<section class="level3" id="sufficient-state-and-bellman-solution">
+<h3>Sufficient State and Bellman Solution</h3>
+<p>The solo model treats Freeze and Flip Three as inert, leaving 88 effective cards. Under the publisher’s rules, the last active player must apply both actions to themselves <a class="citation" data-cites="op" href="#ref-1">[1]</a>.</p>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> be the sets of number ranks and modifiers held, respectively. Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> count SC cards drawn, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> count duplicates canceled by SC, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">h\in\{0,1\}</annotation></semantics></math> indicate active protection. Every duplicate either consumes protection or causes a bust, regardless of rank. Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>S</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>j</mi><mo>,</mo><mi>u</mi><mo>,</mo><mi>h</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">x=(S,B,j,u,h)</annotation></semantics></math> suffices: the remaining deck contains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>88</mn><mo>−</mo><mi>k</mi><mo>−</mo><mrow><mo form="prefix" stretchy="true">|</mo><mi>B</mi><mo form="postfix" stretchy="true">|</mo></mrow><mo>−</mo><mi>j</mi><mo>−</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">n(x)=88-k-|B|-j-u</annotation></semantics></math> cards, of which <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></msub><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>w</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">d(x)=\sum_{i\in S}(w_i-1)-u</annotation></semantics></math> are duplicates. Each draw reduces <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">n(x)</annotation></semantics></math>⁠, so the state graph is acyclic. It has at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" maxsize="1.2" minsize="1.2" stretchy="false">(</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mn>6</mn></msubsup><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>13</mn><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">)</mo><msup><mn>2</mn><mn>6</mn></msup><mo form="prefix" maxsize="1.2" minsize="1.2" stretchy="false">(</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>3</mn></msubsup><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mi>j</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">)</mo><mo>=</mo><mn>4</mn><mo>,</mo><mn>194</mn><mo>,</mo><mn>304</mn></mrow><annotation encoding="application/x-tex">\bigl(\sum_{k=0}^6\binom{13}{k}\bigr)2^6\bigl(\sum_{j=0}^3(2j+1)\bigr)=4{,}194{,}304</annotation></semantics></math> nonterminal states. For a continuation value <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>⁠, define <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>𝒯</mi><mi>F</mi><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>y</mi></munder><mi>P</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">w</mi></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mi>F</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>y</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">(\mathcal{T} F)(x)=\sum_y P(y\mid x,\mathrm{draw})F(y).</annotation></semantics></math> Each of the following transitions has probability equal to its card count divided by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">n(x)</annotation></semantics></math>⁠:</p>
+<ul>
+<li><p>Each unseen rank <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>∉</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">v\notin S</annotation></semantics></math> has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>v</mi></msub><annotation encoding="application/x-tex">w_v</annotation></semantics></math> copies and adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>⁠.</p></li>
+<li><p>There are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">d(x)</annotation></semantics></math> duplicates. If protected, increment <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> and set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h=0</annotation></semantics></math>⁠; otherwise, the player busts and scores zero.</p></li>
+<li><p>Each unseen modifier has one copy and is added to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>⁠; additive cards increase <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\times 2</annotation></semantics></math> sets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m=2</annotation></semantics></math>⁠.</p></li>
+<li><p>There are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">3-j</annotation></semantics></math> SC cards left. Drawing one increments <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> and sets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=1</annotation></semantics></math>⁠. A player who already has protection discards the extra copy.</p></li>
+</ul>
+<p>Unlisted coordinates are unchanged. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mo>*</mo></msub><mrow><mo form="prefix" stretchy="true">(</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F_*(\mathrm{bust})=0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mo>*</mo></msub><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>s</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">F_*(x)=s(x)+15</annotation></semantics></math> when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">k=7</annotation></semantics></math>⁠, the recurrence for other states is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mo>*</mo></msub><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mo>max</mo><mo form="prefix" stretchy="false">{</mo><mi>s</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>𝒯</mi><msub><mi>F</mi><mo>*</mo></msub><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">F_*(x)=\max\{s(x),(\mathcal{T}F_*)(x)\}</annotation></semantics></math>⁠. The solver visits 3,404,288 nonterminal states and gives <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mo>*</mo></msub><mrow><mo form="prefix" stretchy="true">(</mo><mi>∅</mi><mo>,</mo><mi>∅</mi><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>22.250403414</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> points</mtext></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">F_*(\emptyset,\emptyset,0,0,0) = 22.250403414\text{ points},</annotation></semantics></math> with ties resolved in favor of drawing. The player survives 68.24% of rounds and collects seven distinct numbers in 1.565% of rounds (Table <a data-reference="tab:solo" data-reference-type="ref" href="#tab:solo">2</a>). One-step gain earns 22.22103 points per round, only 0.02937 points below the optimum.</p>
+<div id="tab:solo"><p class="caption" id="table-2">Table 2. Exact Solo Results. Loss Is the Mean Shortfall From the Optimum in Points. Draws Include Inert Action Cards.</p>
+<div aria-labelledby="table-2" class="scroll" role="region" tabindex="0"><table aria-labelledby="table-2">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Policy</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Loss</th>
+<th style="text-align: right;">Surv. (%)</th>
+<th style="text-align: right;">Seven (%)</th>
+<th style="text-align: right;">Draws</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Always draw</td>
+<td style="text-align: right;">8.733</td>
+<td style="text-align: right;">13.517</td>
+<td style="text-align: right;">11.77</td>
+<td style="text-align: right;">11.772</td>
+<td style="text-align: right;">5.940</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Full 25 plain</td>
+<td style="text-align: right;">20.587</td>
+<td style="text-align: right;">1.663</td>
+<td style="text-align: right;">70.31</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">3.828</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full 27 plain</td>
+<td style="text-align: right;">20.682</td>
+<td style="text-align: right;">1.568</td>
+<td style="text-align: right;">66.41</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">4.025</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Full 29 plain</td>
+<td style="text-align: right;">20.563</td>
+<td style="text-align: right;">1.687</td>
+<td style="text-align: right;">61.96</td>
+<td style="text-align: right;">0.060</td>
+<td style="text-align: right;">4.232</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full 25 +SC</td>
+<td style="text-align: right;">21.816</td>
+<td style="text-align: right;">0.435</td>
+<td style="text-align: right;">70.31</td>
+<td style="text-align: right;">1.138</td>
+<td style="text-align: right;">4.040</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Full 27 +SC</td>
+<td style="text-align: right;">21.850</td>
+<td style="text-align: right;">0.400</td>
+<td style="text-align: right;">66.41</td>
+<td style="text-align: right;">1.224</td>
+<td style="text-align: right;">4.225</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full 29 +SC</td>
+<td style="text-align: right;">21.665</td>
+<td style="text-align: right;">0.586</td>
+<td style="text-align: right;">61.96</td>
+<td style="text-align: right;">1.327</td>
+<td style="text-align: right;">4.419</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number-only 25 plain</td>
+<td style="text-align: right;">21.036</td>
+<td style="text-align: right;">1.215</td>
+<td style="text-align: right;">66.57</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">4.056</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Number-only 24 +SC</td>
+<td style="text-align: right;">22.145</td>
+<td style="text-align: right;">0.105</td>
+<td style="text-align: right;">68.46</td>
+<td style="text-align: right;">1.177</td>
+<td style="text-align: right;">4.164</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Number-only 25 +SC</strong></td>
+<td style="text-align: right;">22.153</td>
+<td style="text-align: right;">0.098</td>
+<td style="text-align: right;">66.57</td>
+<td style="text-align: right;">1.220</td>
+<td style="text-align: right;">4.253</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Number-only 27 +SC</td>
+<td style="text-align: right;">21.982</td>
+<td style="text-align: right;">0.269</td>
+<td style="text-align: right;">62.24</td>
+<td style="text-align: right;">1.320</td>
+<td style="text-align: right;">4.444</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">22.221</td>
+<td style="text-align: right;">0.029</td>
+<td style="text-align: right;">70.07</td>
+<td style="text-align: right;">1.393</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Bellman optimal (DP)</strong></td>
+<td style="text-align: right;">22.250</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">68.24</td>
+<td style="text-align: right;">1.565</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section class="level3" id="second-chance-and-safe-accumulation">
+<h3>Second Chance and Safe Accumulation</h3>
+<p>At a fixed solo cutoff, continuing while protected leaves the probability of survival unchanged (66.41% at full-score 27). Once a protected player reaches the cutoff, the +SC rule keeps drawing until a duplicate consumes the protection or a seventh distinct number ends the round. The player never needs to risk an unprotected draw after reaching the cutoff.</p>
+<p>Across full-score cutoffs 24–32, +SC raises the mean round score by 1.131 points on average. At cutoff 27, +SC adds 1.168 points (from 20.682 to 21.850) and increases the seven-number finish rate by a factor of 48 (from 0.0254% to 1.2236%). The 15-point bonus accounts for only <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>0.012236</mn><mo>−</mo><mn>0.000254</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>≈</mo><mn>0.180</mn></mrow><annotation encoding="application/x-tex">15(0.012236-0.000254)\approx0.180</annotation></semantics></math> points of that gain. Additional scoring cards account for 0.989 points, calculated before rounding.</p>
+<p>Fig. <a data-reference="fig:sevens" data-reference-type="ref" href="#fig:sevens">1</a> shows the trade-off in chasing Flip 7: Always draw attains the model’s upper bound of 11.772% seven-number finishes (versus 8.661% without SC), yet earns just 8.733 points per round because it busts on 88.23% of rounds.</p>
+<figure id="fig:sevens">
+<a href="seven-rates.svg" title="Open full-size figure"><img alt="Figure 1: Exact probability of reaching seven distinct numbers per initiated solo round, including busts and voluntary stops in the denominator (log scale)." height="195" loading="lazy" src="seven-rates.svg" width="462"/></a>
+<figcaption>Figure 1. Exact probability of reaching seven distinct numbers per initiated solo round, including busts and voluntary stops in the denominator (log scale).</figcaption>
+</figure>
+</section>
+<section class="level3" id="number-only-and-full-score-cutoffs">
+<h3>Number-Only and Full-Score Cutoffs</h3>
+<p>Among the cutoffs tested, number-only 25 +SC earns 22.15287 points per round and full-score 27 +SC earns 21.85043, the highest means in their respective classes (Fig. <a data-reference="fig:bases" data-reference-type="ref" href="#fig:bases">2</a>). The number-only rule gains 0.302 points over the full-score rule and falls 0.098 points short of the Bellman optimum. Both rules produce similar seven-number finish rates (1.220% and 1.224%, respectively).</p>
+<p>The number-only rule avoids some early stops on hands with a multiplier. For example, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>12</mn><mo>,</mo><mn>8</mn><mo>,</mo><mo>×</mo><mn>2</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{12,8,\times 2\}</annotation></semantics></math> scores 40 points, so full-score 27 +SC stops. Number-only 25 +SC draws because the numbers sum to 20. In the one-step calculation, only 18 of the 91 unseen cards are duplicates, and the multiplier doubles the value of each new number. The expected gain is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">[</mo><mn>2</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>650</mn><mo>−</mo><mn>144</mn><mo>−</mo><mn>64</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>30</mn><mo>−</mo><mn>18</mn><mrow><mo form="prefix" stretchy="true">(</mo><mn>40</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">]</mo></mrow><mi>/</mi><mn>91</mn><mo>≈</mo><mn>2.13</mn></mrow><annotation encoding="application/x-tex">[2(650-144-64)+30-18(40)]/91\approx 2.13</annotation></semantics></math> points. Additive modifiers, by contrast, increase the points at risk on a bust without increasing the value of new numbers.</p>
+<figure id="fig:bases">
+<a href="bases.svg" title="Open full-size figure"><img alt="Figure 2: Exact solo expected points for number-only and full-score cutoffs, with (A) and without (B) the +SC override. Both panels use the same scale." height="338" loading="lazy" src="bases.svg" width="403"/></a>
+<figcaption>Figure 2. Exact solo expected points for number-only and full-score cutoffs, with (A) and without (B) the +SC override. Both panels use the same scale.</figcaption>
+</figure>
+</section>
+<section class="level3" id="sec:lookup">
+<h3>Physical-Set Bias in Score Lookup</h3>
+<p>A shortcut is to average <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>H</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">G(H)</annotation></semantics></math> over hands of one to six distinct number cards with the same sum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> and store one decision per sum. Weighting each hand by the number of ways to select its physical cards, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>H</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msub><mo>∏</mo><mrow><mi>v</mi><mo>∈</mo><mi>H</mi></mrow></msub><msub><mi>w</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">w(H)=\prod_{v\in H}w_v</annotation></semantics></math>⁠, gives a positive mean gain through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>31</mn></mrow><annotation encoding="application/x-tex">r=31</annotation></semantics></math> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.436</mn></mrow><annotation encoding="application/x-tex">+0.436</annotation></semantics></math> points), suggesting a cutoff of 32.</p>
+<p>In a shuffled deck, the probability that the first <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> cards form hand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> in any order is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>H</mi><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>94</mn><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">w(H)/\binom{94}{k}</annotation></semantics></math>⁠. The denominator matters when comparing hands of different sizes. At a sum of 31, six-card hands receive 52.3% of the weight under physical-set weighting but only 0.97% under random-prefix weighting (Fig. <a data-reference="fig:weights" data-reference-type="ref" href="#fig:weights">3</a>). These hands are one new number away from the 15-point bonus. Weighting by prefix probability reduces the mean gain at 31 to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4.700</mn></mrow><annotation encoding="application/x-tex">-4.700</annotation></semantics></math> points and lowers the first sum with negative mean gain from 32 to 24.</p>
+<figure id="fig:weights">
+<a href="weights.svg" title="Open full-size figure"><img alt="Figure 3: One-step gain averaged by number sum under physical-set weights vs. true random-prefix weights (neither curve models prior voluntary stops)." height="193" loading="lazy" src="weights.svg" width="405"/></a>
+<figcaption>Figure 3. One-step gain averaged by number sum under physical-set weights vs. true random-prefix weights (neither curve models prior voluntary stops).</figcaption>
+</figure>
+</section>
+</section>
+<section class="level2" id="multiplayer-cutoffs">
+<h2>Multiplayer Cutoffs</h2>
+<p>We first restrict all players to number-only +SC cutoffs from 15 to 40. We report the three- to eight-player range separately to show what changes when we include larger tables.</p>
+<section class="level3" id="final-score-reaching-200-and-winning">
+<h3>Final Score, Reaching 200, and Winning</h3>
+<p>Reaching 200 can still leave a player behind another who finishes the same round with more points. Fig. <a data-reference="fig:objectives" data-reference-type="ref" href="#fig:objectives">4</a> compares three objectives for a player who uses one cutoff at every table. Across sizes 3–18, cutoff 23 produces the highest observed mean final score (145.26 points). Cutoff 26 most often reaches 200 (19.506%), just ahead of 27 (19.503%). The highest observed win rates are nearly identical: 15.273% for 28 and 15.272% for 27. The difference for 28 minus 27 is 0.001 percentage points (pp) after rounding (95% CI: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mo>−</mo><mn>0.007</mn><mo>,</mo><mn>0.008</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[-0.007,0.008]</annotation></semantics></math> pp).</p>
+<p>At tables of three to eight players, the observed leaders for the three objectives are 23, 25, and 26, respectively. Raising the cutoff from 25 to 26 reduces the chance of reaching 200 from 29.80% to 29.78%, but also reduces the chance of reaching 200 and losing from 5.37% to 5.20%. The net gain in win rate is 0.159 pp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>0.145</mn><mo>,</mo><mn>0.173</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[0.145,0.173]</annotation></semantics></math> pp). Cutoff 26 also beats 27 by 0.032 pp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>0.017</mn><mo>,</mo><mn>0.047</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[0.017,0.047]</annotation></semantics></math> pp), about three additional wins per 10,000 games.</p>
+<figure id="fig:objectives">
+<a href="objectives.svg" title="Open full-size figure"><img alt="Figure 4: Final score, probability of reaching 200, and win rate by cutoff. Each size in the indicated range receives equal weight. Dots mark observed maxima." height="230" loading="lazy" src="objectives.svg" width="248"/></a>
+<figcaption>Figure 4. Final score, probability of reaching 200, and win rate by cutoff. Each size in the indicated range receives equal weight. Dots mark observed maxima.</figcaption>
+</figure>
+<figure id="fig:heatmap">
+<a href="by_size.svg" title="Open full-size figure"><img alt="Figure 5: Number-only +SC win rates relative to the highest observed rate at each table size (dots). Yellow marks cutoffs close to that rate. Differences above two percentage points (pp) share one color." height="233" loading="lazy" src="by_size.svg" width="248"/></a>
+<figcaption>Figure 5. Number-only +SC win rates relative to the highest observed rate at each table size (dots). Yellow marks cutoffs close to that rate. Differences above two percentage points (pp) share one color.</figcaption>
+</figure>
+</section>
+<section class="level3" id="adjusting-the-cutoff-by-table-size">
+<h3>Adjusting the Cutoff by Table Size</h3>
+<p>How much more risk should a player take at a larger table? The observed win-rate leader rises from 25 at three players to 29 at 11, then stays at 29 through 17 players (Fig. <a data-reference="fig:heatmap" data-reference-type="ref" href="#fig:heatmap">5</a>). At 18 players, 30 leads 29 by just 0.004 pp (Table <a data-reference="tab:matrix" data-reference-type="ref" href="#tab:matrix">7</a>). This pattern suggests a limit to the benefit of raising the cutoff.</p>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> count everyone seated at the start of the game, including the player making the decision. A rule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>N</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(N)</annotation></semantics></math> uses a fixed cutoff throughout that game. We therefore read its win and bust rates directly from the row for cutoff <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>N</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(N)</annotation></semantics></math> at each size and average the 16 rates equally. This evaluates one player facing the original opponent mix. A table where everyone adopts the rule would be a different experiment.</p>
+<p>We fit two rules on the first half of the number-only sweep. Regressing the 16 win-maximizing cutoffs on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> by ordinary least squares gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25.097</mn><mo>+</mo><mn>0.276</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">25.097+0.276N</annotation></semantics></math>⁠, rounded to the nearest integer for play. To optimize wins directly, we also compared rules of the form <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>m</mi><mo>,</mo><mi>a</mi><mo>+</mo><mo form="prefix" stretchy="false">⌊</mo><mi>N</mi><mi>/</mi><mi>d</mi><mo form="postfix" stretchy="false">⌋</mo><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(m,a+\lfloor N/d\rfloor)</annotation></semantics></math> for integers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>20</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>28</mn></mrow><annotation encoding="application/x-tex">a=20,\ldots,28</annotation></semantics></math>⁠, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">d=1,\ldots,6</annotation></semantics></math>⁠, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>25</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">m=25,\ldots,40</annotation></semantics></math>⁠. The highest mean win rate in this search gives the following rule: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>N</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mo>min</mo><mrow><mo form="prefix" stretchy="true">(</mo><mn>29</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>24</mn><mo>+</mo><mo form="prefix" stretchy="false">⌊</mo><mi>N</mi><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">⌋</mo><mo form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">c(N)=\min(29,\,24+\lfloor N/2\rfloor).</annotation></semantics></math> It agrees with the individually selected cutoffs at 14 of 16 sizes, differing by one point at 10 and 18 players. We devised these comparisons after inspecting the overall pattern, so the second-half results are exploratory.</p>
+<p>On the second half, the capped rule wins 15.412% of games, gaining 0.143 pp over the selected fixed cutoff of 27 (95% CI: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>0.133</mn><mo>,</mo><mn>0.153</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[0.133,0.153]</annotation></semantics></math> pp). Selecting each size separately adds only 0.001 pp over the capped rule (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mo>−</mo><mn>0.002</mn><mo>,</mo><mn>0.005</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[-0.002,0.005]</annotation></semantics></math> pp). Table <a data-reference="tab:offsets" data-reference-type="ref" href="#tab:offsets">3</a> also includes a two-range rule: 26 for three to eight players and 29 for nine to 18.</p>
+<div id="tab:offsets"><p class="caption" id="table-3">Table 3. Number-Only +SC Rules, Second Half of the Sweep. Busts per Player-Round and Wins per Game Are Averaged Equally Across Sizes 3–18. Win Gaps Are Relative to 27 (pp, 95% Margin).</p>
+<div aria-labelledby="table-3" class="scroll" role="region" tabindex="0"><table aria-labelledby="table-3">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: right;">Bust (%)</th>
+<th style="text-align: right;">Win (%)</th>
+<th style="text-align: right;">Win gap (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fixed 27</td>
+<td style="text-align: right;">37.88</td>
+<td style="text-align: right;">15.269</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>22</mn><mo>+</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">22+N</annotation></semantics></math></td>
+<td style="text-align: right;">47.54</td>
+<td style="text-align: right;">14.680</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.588</mn><mo>±</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">-0.588\pm0.010</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>+</mo><mo form="prefix" stretchy="false">⌊</mo><mi>N</mi><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">24+\lfloor N/3\rfloor</annotation></semantics></math></td>
+<td style="text-align: right;">38.36</td>
+<td style="text-align: right;">15.350</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.081</mn><mo>±</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">+0.081\pm0.010</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Two ranges</td>
+<td style="text-align: right;">39.65</td>
+<td style="text-align: right;">15.377</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.108</mn><mo>±</mo><mn>0.011</mn></mrow><annotation encoding="application/x-tex">+0.108\pm0.011</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rounded regression</td>
+<td style="text-align: right;">39.87</td>
+<td style="text-align: right;">15.395</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.127</mn><mo>±</mo><mn>0.009</mn></mrow><annotation encoding="application/x-tex">+0.127\pm0.009</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Capped rule</td>
+<td style="text-align: right;">39.89</td>
+<td style="text-align: right;">15.412</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.143</mn><mo>±</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">+0.143\pm0.010</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">By size</td>
+<td style="text-align: right;">39.89</td>
+<td style="text-align: right;">15.413</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.145</mn><mo>±</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">+0.145\pm0.010</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section class="level3" id="what-the-extra-risk-buys">
+<h3>What the Extra Risk Buys</h3>
+<p>At 18 players, raising the cutoff from 27 to 29 increases the second-half win rate from 6.90% to 7.14% and the bust rate from 38.51% to 42.47% (Fig. <a data-reference="fig:risk" data-reference-type="ref" href="#fig:risk">6</a>). Raising it all the way to 40, as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>22</mn><mo>+</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">22+N</annotation></semantics></math> prescribes, increases busts to 59.53% and reduces wins to 5.60%. Bust rates include all player-rounds, even those without a draw.</p>
+<p>The gentler rule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>+</mo><mo form="prefix" stretchy="false">⌊</mo><mi>N</mi><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">24+\lfloor N/3\rfloor</annotation></semantics></math> trades a small loss in wins for fewer busts. Across sizes it wins 0.062 pp less often than the capped rule (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>0.053</mn><mo>,</mo><mn>0.072</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[0.053,0.072]</annotation></semantics></math> pp) and busts 1.52 pp less often. For example, at eight players it stops at 26, two points earlier.</p>
+<figure id="fig:risk">
+<a href="risk.svg" title="Open full-size figure"><img alt="Figure 6: Adjusting the cutoff for table size. Top: win-rate change relative to a fixed 27 at the same size. Bottom: percentage of player-rounds ending in a bust. Both panels use the second half of the number-only +SC sweep." height="212" loading="lazy" src="risk.svg" width="248"/></a>
+<figcaption>Figure 6. Adjusting the cutoff for table size. Top: win-rate change relative to a fixed 27 at the same size. Bottom: percentage of player-rounds ending in a bust. Both panels use the second half of the number-only +SC sweep.</figcaption>
+</figure>
+</section>
+<section class="level3" id="score-basis-and-second-chance">
+<h3>Score Basis and Second Chance</h3>
+<p>To compare the four families under common conditions, we now let opponents use all four as well. Fig. <a data-reference="fig:families" data-reference-type="ref" href="#fig:families">7</a> shows the win rates across the cutoff range. Table <a data-reference="tab:families" data-reference-type="ref" href="#tab:families">4</a> gives each family its own fixed cutoff, selected on the first half of this sweep. The different opponent distribution limits direct comparisons with the number-only sweep.</p>
+<p>On held-out games, number-only 27 +SC beats full-score 29 +SC by 1.045 pp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>1.021</mn><mo>,</mo><mn>1.069</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[1.021,1.069]</annotation></semantics></math> pp). Continuing while protected matters even more. The selected +SC rules beat their separately tuned plain counterparts by 3.498 pp for number-only cutoffs and 3.745 pp for full-score cutoffs. The advantage of ignoring modifiers depends on the cutoff: at 35, for example, the full-score +SC rule wins more often than the number-only +SC rule.</p>
+<p>Applying the same capped rule without refitting it to this field gives an 18.188% win rate, 0.100 pp above 27. Its lead over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>+</mo><mo form="prefix" stretchy="false">⌊</mo><mi>N</mi><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">24+\lfloor N/3\rfloor</annotation></semantics></math> shrinks to 0.005 pp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mo>−</mo><mn>0.017</mn><mo>,</mo><mn>0.026</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[-0.017,0.026]</annotation></semantics></math> pp). The gentler rule still busts less often (38.42% versus 39.94%).</p>
+</section>
+<section class="level3" id="single-deck-limits">
+<h3>Single-Deck Limits</h3>
+<p>The early-ending conventions affected 20,326 games in the number-only sweep and 3,320 in the four-family sweep. We observed no cases below 16 players. At 18 players the corresponding fractions were 0.137% and 0.025%. Across both sweeps, 10,986 rounds ran out of cards, 12,578 had only unassignable SC cards at a refill, and 281 reached the draw limit. Excluding affected games changed no policy’s win rate at any size by as much as 0.002 pp. This check describes the influence of those games; it does not predict play with a second deck.</p>
+<figure id="fig:families">
+<a href="families.svg" title="Open full-size figure"><img alt="Figure 7: Win rates against the uniform mix of four families, averaged equally over table sizes 3–18. Solid curves use the +SC override." height="176" loading="lazy" src="families.svg" width="248"/></a>
+<figcaption>Figure 7. Win rates against the uniform mix of four families, averaged equally over table sizes 3–18. Solid curves use the +SC override.</figcaption>
+</figure>
+<div id="tab:families"><p class="caption" id="table-4">Table 4. Held-Out Win Rates Across Sizes 3–18. Gaps Are Relative to the Selected Number-Only +SC Rule (pp, 95% Margin).</p>
+<div aria-labelledby="table-4" class="scroll" role="region" tabindex="0"><table aria-labelledby="table-4">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Family</th>
+<th style="text-align: right;">Cutoff</th>
+<th style="text-align: right;">Win (%)</th>
+<th style="text-align: right;">Gap (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Number-only +SC</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">18.088</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number-only plain</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">14.590</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3.498</mn><mo>±</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">-3.498\pm0.024</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full +SC</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">17.043</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.045</mn><mo>±</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">-1.045\pm0.024</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Full plain</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">13.298</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4.790</mn><mo>±</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">-4.790\pm0.024</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+</section>
+<section class="level2" id="mixed-policies-and-matchups">
+<h2>Mixed Policies and Matchups</h2>
+<section class="level3" id="matched-mixed-policy-pool">
+<h3>Matched Mixed-Policy Pool</h3>
+<p>Number-only 26 +SC wins 16.62% of games against the nine-policy pool, the highest rate among the four candidates (Table <a data-reference="tab:paired" data-reference-type="ref" href="#tab:paired">5</a>). It leads number-only 25 +SC by 0.255 pp (paired 95% CI: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>0.215</mn><mo>,</mo><mn>0.295</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[0.215,0.295]</annotation></semantics></math> pp), full-score 27 +SC by 1.313 pp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>1.255</mn><mo>,</mo><mn>1.370</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[1.255,1.370]</annotation></semantics></math> pp), and one-step gain by 0.600 pp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mn>0.542</mn><mo>,</mo><mn>0.658</mn><mo form="postfix" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">[0.542,0.658]</annotation></semantics></math> pp). One-step gain earns 1.84 more points per game than number-only 26 +SC but loses more often after reaching 200. The advantage of 26 over 25 averages 0.137 pp at sizes 3–8 and 0.325 pp at sizes 9–18. The deck conventions affected five games at 17 players and 185 at 18 players, spanning 79 matched lineups.</p>
+<div id="tab:paired"><p class="caption" id="table-5">Table 5. Mixed Pool (1.6 Million Matched Lineups). Rates in Percent. Loss Counts Games Lost Despite Reaching 200 per Appearance. Cond. Is the Win Rate Among Those Reaching 200.</p>
+<div aria-labelledby="table-5" class="scroll" role="region" tabindex="0"><table aria-labelledby="table-5">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Players</th>
+<th style="text-align: left;">Policy</th>
+<th style="text-align: right;">Points</th>
+<th style="text-align: right;">Reach</th>
+<th style="text-align: right;">Win</th>
+<th style="text-align: right;">Loss</th>
+<th style="text-align: right;">Cond.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3–8</td>
+<td style="text-align: left;">Number-only 25 +SC</td>
+<td style="text-align: right;">162.58</td>
+<td style="text-align: right;">32.00</td>
+<td style="text-align: right;">26.55</td>
+<td style="text-align: right;">5.45</td>
+<td style="text-align: right;">82.96</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3–8</td>
+<td style="text-align: left;">Number-only 26 +SC</td>
+<td style="text-align: right;">161.89</td>
+<td style="text-align: right;">31.91</td>
+<td style="text-align: right;">26.68</td>
+<td style="text-align: right;">5.23</td>
+<td style="text-align: right;">83.61</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3–8</td>
+<td style="text-align: left;">Full 27 +SC</td>
+<td style="text-align: right;">161.70</td>
+<td style="text-align: right;">30.77</td>
+<td style="text-align: right;">25.31</td>
+<td style="text-align: right;">5.46</td>
+<td style="text-align: right;">82.27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3–8</td>
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">163.66</td>
+<td style="text-align: right;">32.10</td>
+<td style="text-align: right;">26.33</td>
+<td style="text-align: right;">5.77</td>
+<td style="text-align: right;">82.02</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9–18</td>
+<td style="text-align: left;">Number-only 25 +SC</td>
+<td style="text-align: right;">138.91</td>
+<td style="text-align: right;">14.43</td>
+<td style="text-align: right;">10.25</td>
+<td style="text-align: right;">4.17</td>
+<td style="text-align: right;">71.07</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9–18</td>
+<td style="text-align: left;">Number-only 26 +SC</td>
+<td style="text-align: right;">138.19</td>
+<td style="text-align: right;">14.63</td>
+<td style="text-align: right;">10.58</td>
+<td style="text-align: right;">4.05</td>
+<td style="text-align: right;">72.33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9–18</td>
+<td style="text-align: left;">Full 27 +SC</td>
+<td style="text-align: right;">138.01</td>
+<td style="text-align: right;">13.41</td>
+<td style="text-align: right;">9.30</td>
+<td style="text-align: right;">4.11</td>
+<td style="text-align: right;">69.36</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9–18</td>
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">140.07</td>
+<td style="text-align: right;">14.14</td>
+<td style="text-align: right;">9.83</td>
+<td style="text-align: right;">4.31</td>
+<td style="text-align: right;">69.55</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3–18</td>
+<td style="text-align: left;">Number-only 25 +SC</td>
+<td style="text-align: right;">147.79</td>
+<td style="text-align: right;">21.02</td>
+<td style="text-align: right;">16.36</td>
+<td style="text-align: right;">4.65</td>
+<td style="text-align: right;">77.86</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3–18</td>
+<td style="text-align: left;">Number-only 26 +SC</td>
+<td style="text-align: right;">147.08</td>
+<td style="text-align: right;">21.11</td>
+<td style="text-align: right;">16.62</td>
+<td style="text-align: right;">4.49</td>
+<td style="text-align: right;">78.72</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3–18</td>
+<td style="text-align: left;">Full 27 +SC</td>
+<td style="text-align: right;">146.89</td>
+<td style="text-align: right;">19.92</td>
+<td style="text-align: right;">15.30</td>
+<td style="text-align: right;">4.61</td>
+<td style="text-align: right;">76.84</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3–18</td>
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">148.91</td>
+<td style="text-align: right;">20.87</td>
+<td style="text-align: right;">16.02</td>
+<td style="text-align: right;">4.86</td>
+<td style="text-align: right;">76.74</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section class="level3" id="controlled-three-player-matchups">
+<h3>Controlled Three-Player Matchups</h3>
+<p>When both opponents always draw, the four candidates win 75.0–76.1% of games. Against two full-score 26 plain players, their win rates fall to 39.7–41.4% (Table <a data-reference="tab:matchups" data-reference-type="ref" href="#tab:matchups">6</a>). Against two one-step gain players, both number-only candidates win about 33.7%, close to the equal-share benchmark of one third. Full-score 27 +SC trails its opponents by 1.64 pp on average.</p>
+<div id="tab:matchups"><p class="caption" id="table-6">Table 6. Controlled Three-Player Matchups (99,999 Games per Row). The Gap Is the Focal Win Rate Minus the Mean Opponent Win Rate.</p>
+<div aria-labelledby="table-6" class="scroll" role="region" tabindex="0"><table aria-labelledby="table-6">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Focal</th>
+<th style="text-align: left;">Opponent</th>
+<th style="text-align: right;">Win (%)</th>
+<th style="text-align: right;">Opp. (%)</th>
+<th style="text-align: right;">Gap <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>±</mo><annotation encoding="application/x-tex">\pm</annotation></semantics></math> 95% margin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Number-only 25 +SC</td>
+<td style="text-align: left;">Always draw</td>
+<td style="text-align: right;">75.9</td>
+<td style="text-align: right;">12.1</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>63.8</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">+63.8\pm0.4</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number-only 26 +SC</td>
+<td style="text-align: left;">Always draw</td>
+<td style="text-align: right;">75.0</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>62.5</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">+62.5\pm0.4</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full 27 +SC</td>
+<td style="text-align: left;">Always draw</td>
+<td style="text-align: right;">75.4</td>
+<td style="text-align: right;">12.3</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>63.1</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">+63.1\pm0.4</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: left;">Always draw</td>
+<td style="text-align: right;">76.1</td>
+<td style="text-align: right;">12.0</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>64.1</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">+64.1\pm0.4</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Number-only 25 +SC</td>
+<td style="text-align: left;">Full 26 plain</td>
+<td style="text-align: right;">41.4</td>
+<td style="text-align: right;">29.3</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>12.1</mn><mo>±</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">+12.1\pm0.5</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number-only 26 +SC</td>
+<td style="text-align: left;">Full 26 plain</td>
+<td style="text-align: right;">41.2</td>
+<td style="text-align: right;">29.4</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>11.8</mn><mo>±</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">+11.8\pm0.5</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full 27 +SC</td>
+<td style="text-align: left;">Full 26 plain</td>
+<td style="text-align: right;">39.7</td>
+<td style="text-align: right;">30.2</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>9.5</mn><mo>±</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">+9.5\pm0.5</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: left;">Full 26 plain</td>
+<td style="text-align: right;">41.4</td>
+<td style="text-align: right;">29.3</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>12.1</mn><mo>±</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">+12.1\pm0.5</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Number-only 25 +SC</td>
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">33.7</td>
+<td style="text-align: right;">33.2</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.5</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">+0.5\pm0.4</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number-only 26 +SC</td>
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">33.7</td>
+<td style="text-align: right;">33.2</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.5</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">+0.5\pm0.4</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full 27 +SC</td>
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">32.2</td>
+<td style="text-align: right;">33.9</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.6</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">-1.6\pm0.4</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: left;">One-step gain</td>
+<td style="text-align: right;">33.1</td>
+<td style="text-align: right;">33.5</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.4</mn><mo>±</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">-0.4\pm0.4</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+</section>
+<section class="level2" id="practical-recommendations-and-limits">
+<h2>Practical Recommendations and Limits</h2>
+<p>For a simple stopping rule, add only the number cards and keep drawing while holding Second Chance. Use 25 to earn points in the simplified solo model. Against the number-only +SC field, use 25 at three players, 26 at four or five, 27 at six or seven, 28 at eight or nine, and 29 from ten through 18. Against the nine-policy pool, 26 performed best among the four candidates. That experiment did not test the size-dependent rules. The +SC override is safe in the solo model after reaching the cutoff. In multiplayer play, a forced sequence may require further draws after protection is spent.</p>
+<section class="level3" id="banked-scores-and-future-work">
+<h3>Banked Scores and Future Work</h3>
+<p>Banked totals can change a stopping decision. Suppose you are the last active player. You have banked 151 points and hold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>8</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>11</mn><mo>,</mo><mn>12</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{8,9,10,11,12\}</annotation></semantics></math> (50 points, no protection). The leading opponent has finished the round with 202 points in total. Stopping at 201 guarantees a loss. In the hand-aware approximation, 33 of the 89 cards outside your hand would put you ahead immediately: 27 number cards of ranks 2–7 and six modifiers. Drawing a 1 would tie. The estimated immediate gain is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mn>140</mn><mo>+</mo><mn>30</mn><mo>+</mo><mn>50</mn><mo>−</mo><mn>45</mn><mo>⋅</mo><mn>50</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mn>89</mn><mo>≈</mo><mo>−</mo><mn>22.81</mn></mrow><annotation encoding="application/x-tex">(140+30+50-45\cdot50)/89\approx-22.81</annotation></semantics></math> points. Despite this negative expectation, drawing is the only way to stay in contention. The fraction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>33</mn><mi>/</mi><mn>89</mn></mrow><annotation encoding="application/x-tex">33/89</annotation></semantics></math> measures only the chance of taking the lead on the next draw under this approximation. It ignores other visible cards and assigns zero immediate gain to Freeze and Flip Three.</p>
+<p>The same 70-point deficit has different implications at 0–70 and 120–190. In the first case there is time to recover across rounds. In the second, the leader can end the game by banking ten more points if nobody catches up. Even a total above 200 can be insufficient. A player deciding whether to bank 205 must distinguish an opponent who has secured 202 from one who can still draw past 205. A separate study could compare policies that use the deficit, distance to 200, secured totals above 200, and the hands of opponents still active.</p>
+</section>
+</section>
+<section class="level2" id="appendix">
+<h2>Appendix</h2>
+<section class="level3" id="results-by-table-size-and-reproducibility">
+<h3>Results by Table Size and Reproducibility</h3>
+<p>The <a href="https://github.com/chrisb09/flip7">project repository</a> contains the code, data, hashes, and rebuild instructions in the <code>paper/</code> directory. All multiplayer experiments use the same C++17 engine. Base seeds are 20261227001 (number-only), 20261237001 (four families), and 20261227 (matched tables and matchups). The supplied data cover cutoffs 15–40.</p>
+<div id="tab:matrix"><p class="caption" id="table-7">Table 7. Number-Only +SC Sweep. Best Is the Full-Sample Win Leader. The Capped Rule’s Second-Half Rates (%) and Changes From 27 (pp) Show Wins per Game and Busts per Player-Round. Affected Counts Games With Early Endings Across All Cutoffs in the Full Sample.</p>
+<div aria-labelledby="table-7" class="scroll" role="region" tabindex="0"><table aria-labelledby="table-7">
+
+<thead>
+<tr class="header">
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></th>
+<th style="text-align: right;">Best</th>
+<th style="text-align: right;">Capped</th>
+<th style="text-align: right;">Win</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>Win</th>
+<th style="text-align: right;">Bust</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>Bust</th>
+<th style="text-align: right;">Affected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">39.560</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.474</mn></mrow><annotation encoding="application/x-tex">+0.474</annotation></semantics></math></td>
+<td style="text-align: right;">32.82</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3.50</mn></mrow><annotation encoding="application/x-tex">-3.50</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">30.177</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.145</mn></mrow><annotation encoding="application/x-tex">+0.145</annotation></semantics></math></td>
+<td style="text-align: right;">34.96</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.80</mn></mrow><annotation encoding="application/x-tex">-1.80</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">24.441</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.044</mn></mrow><annotation encoding="application/x-tex">+0.044</annotation></semantics></math></td>
+<td style="text-align: right;">35.32</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.81</mn></mrow><annotation encoding="application/x-tex">-1.81</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">20.535</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">37.42</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">17.688</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">37.64</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">15.598</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.045</mn></mrow><annotation encoding="application/x-tex">+0.045</annotation></semantics></math></td>
+<td style="text-align: right;">39.80</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.98</mn></mrow><annotation encoding="application/x-tex">+1.98</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">13.930</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.055</mn></mrow><annotation encoding="application/x-tex">+0.055</annotation></semantics></math></td>
+<td style="text-align: right;">40.01</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>2.00</mn></mrow><annotation encoding="application/x-tex">+2.00</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">12.559</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.069</mn></mrow><annotation encoding="application/x-tex">+0.069</annotation></semantics></math></td>
+<td style="text-align: right;">41.98</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.87</mn></mrow><annotation encoding="application/x-tex">+3.87</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">11.448</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.135</mn></mrow><annotation encoding="application/x-tex">+0.135</annotation></semantics></math></td>
+<td style="text-align: right;">41.92</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.89</mn></mrow><annotation encoding="application/x-tex">+3.89</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">10.556</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.147</mn></mrow><annotation encoding="application/x-tex">+0.147</annotation></semantics></math></td>
+<td style="text-align: right;">42.06</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.89</mn></mrow><annotation encoding="application/x-tex">+3.89</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">9.780</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.146</mn></mrow><annotation encoding="application/x-tex">+0.146</annotation></semantics></math></td>
+<td style="text-align: right;">42.25</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.90</mn></mrow><annotation encoding="application/x-tex">+3.90</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">9.098</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.164</mn></mrow><annotation encoding="application/x-tex">+0.164</annotation></semantics></math></td>
+<td style="text-align: right;">42.33</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.89</mn></mrow><annotation encoding="application/x-tex">+3.89</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">8.502</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.167</mn></mrow><annotation encoding="application/x-tex">+0.167</annotation></semantics></math></td>
+<td style="text-align: right;">42.39</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.95</mn></mrow><annotation encoding="application/x-tex">+3.95</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">8.016</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.202</mn></mrow><annotation encoding="application/x-tex">+0.202</annotation></semantics></math></td>
+<td style="text-align: right;">42.40</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.94</mn></mrow><annotation encoding="application/x-tex">+3.94</annotation></semantics></math></td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">7.558</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.251</mn></mrow><annotation encoding="application/x-tex">+0.251</annotation></semantics></math></td>
+<td style="text-align: right;">42.42</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.92</mn></mrow><annotation encoding="application/x-tex">+3.92</annotation></semantics></math></td>
+<td style="text-align: right;">473</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">7.144</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.249</mn></mrow><annotation encoding="application/x-tex">+0.249</annotation></semantics></math></td>
+<td style="text-align: right;">42.47</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.96</mn></mrow><annotation encoding="application/x-tex">+3.96</annotation></semantics></math></td>
+<td style="text-align: right;">19,844</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+</section>
+<section class="level2 unnumbered" id="acknowledgment">
+<h2 class="unnumbered">Acknowledgment</h2>
+<p>We used AI tools and large language models during experimentation and manuscript preparation. These included Gemini CLI (likely with Gemini 3.5 Flash), Claude Opus 4.6, and Claude Sonnet 4.6. We also used OpenCode v2 with Astra, Kimi K3.2 Flash, and DeepSeek V4.1 (1017 and 1214), and Antigravity with Helium and Hydrogen.</p>
+</section>
+<section class="level2" id="references">
+<h2>References</h2>
+<ol>
+<li id="ref-1"><p>The Op Games, <a href="https://cdn.shopify.com/s/files/1/0611/3958/3198/files/25_FLIP_7_TB_RULES_C_Rev_9_2_25_ND.pdf"><em>Flip 7: Rules</em></a>, ed. 3.1, 2025, and <a href="https://theop.games/pages/flip-7-faqs"><em>Flip 7 FAQ</em></a>.</p></li>
+<li id="ref-2"><p>T. W. Neller and C. G. M. Presser, “Optimal play of the dice game Pig,” <em>The UMAP Journal</em>, vol. 25, no. 1, pp. 25–47, 2004.</p></li>
+<li id="ref-3"><p>T. Zhu and M. H. Ma, “Deriving the optimal strategy for the two dice Pig game via reinforcement learning,” <em>Stats</em>, vol. 5, pp. 805–818, 2022, doi:10.3390/stats5030047.</p></li>
+<li id="ref-4"><p>T. Zhu, M. Ma, L. Chen, and Z. Liu, “Optimal strategy of the simultaneous dice game Pig for multiplayers: when reinforcement learning meets game theory,” <em>Scientific Reports</em>, vol. 13, Art. no. 8142, 2023, doi:10.1038/s41598-023-35237-x.</p></li>
+<li id="ref-5"><p>J. Glenn and C. Aloi, “A generalized heuristic for Can’t Stop,” in <em>Proc. 22nd Int. FLAIRS Conf.</em>, 2009, pp. 421–426.</p></li>
+<li id="ref-6"><p>S. Murch, <a href="https://stevemurch.com/flip-7-card-game-optimal-strategies/2026/08">“Flip 7 card game: optimal strategies,”</a> online analysis, Aug. 2026 (updated Dec. 2026).</p></li>
+<li id="ref-7"><p>D. van den Ende, <a href="https://dirck.dev/blog/simulating-millions-of-flip-7-games-to-find-the-best-strategy/">“Simulating millions of Flip 7 games to find the best strategy,”</a> online analysis and simulation code, Jan. 2026.</p></li>
+<li id="ref-8"><p>T. P. Morris, I. R. White, and M. J. Crowther, “Using simulation studies to evaluate statistical methods,” <em>Statistics in Medicine</em>, vol. 38, pp. 2074–2102, 2019, doi:10.1002/sim.8086.</p></li>
+</ol>
+</section>
+</article>
+  </main>
+  <footer class="wrap"><a href="#top">Back to top ↑</a><a href="https://paper.christian-f-brinkmann.de/">All papers</a><a href="https://github.com/chrisb09/flip7">GitHub</a></footer>
+  <script>
+    const nav = document.querySelector('nav');
+    const button = nav.querySelector('button');
+    const links = Array.from(nav.querySelectorAll('a'));
+    const sections = links.map(a => document.getElementById(a.hash.slice(1)));
+    function menu(open) {
+      button.setAttribute('aria-expanded', open);
+    }
+    button.hidden = false;
+    button.onclick = () => menu(button.getAttribute('aria-expanded') !== 'true');
+    nav.onclick = e => { if (e.target.closest('a')) menu(false); };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        menu(false);
+        button.focus();
+      }
+    });
+    document.addEventListener('click', e => { if (!nav.contains(e.target)) menu(false); });
+    function markSection() {
+      let active = 0;
+      sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= 110) active = i; });
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = links.length - 1;
+      if (!links[active].hasAttribute('aria-current')) {
+        links.forEach(a => a.removeAttribute('aria-current'));
+        links[active].setAttribute('aria-current', 'location');
+      }
+    }
+    addEventListener('scroll', markSection, {passive: true});
+    addEventListener('resize', markSection);
+    markSection();
+  </script>
+</body>
+</html>

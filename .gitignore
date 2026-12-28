@@ -1,0 +1,14 @@
+__pycache__/
+.ipynb_checkpoints/
+*.py[cod]
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.tar.gz
+*.zip
+/paper/expanded/controls
+/paper/expanded/sweep
+/paper/expanded/controls_out/

@@ -1,0 +1,193 @@
+\section{An exact solo benchmark}
+\label{sec:exact-solo}
+
+We can evaluate a whole solo round by dynamic programming (DP):
+compute the expected reward of each reachable state once, reusing it
+whenever different orders of draws reach the same state. This lets
+us check the simulations and distinguish close cutoffs without sampling error.
+
+\subsection{What information determines the next draw?}
+
+In solo play Freeze and Flip Three are inert. Deleting these six
+cards leaves the other 88 in uniformly random order and changes
+neither a cutoff decision nor the sign of one-step gain. The remaining
+deck contains number ranks \(i=0,\ldots,12\), with multiplicities
+\(w_i=\max(1,i)\), six distinct bonus cards, and three Second Chances.
+We describe a surviving hand by
+\[
+ x=(S,B,j,u,h),
+\]
+where \(S\) is the set of numbers held, \(B\) is the subset of bonus cards
+drawn, \(j\) counts Second Chances drawn, \(u\) counts duplicates cancelled,
+and \(h\in\{0,1\}\) indicates protection currently held. Thus
+\(j-u-h\) counts Second Chances discarded while already protected.
+Let \(k=|S|\) and write $s(x)$ for the current score.
+The number of effective cards remaining and the number of dangerous
+number copies among them are respectively
+\begin{align}
+ n(x)&=88-k-|B|-j-u,\\
+ d(x)&=\sum_{i\in S}(w_i-1)-u.
+\end{align}
+
+The identity of a discarded duplicate need not be remembered.
+All copies of ranks already in \(S\) have exactly the same future effect:
+consume protection, or bust. A previously unseen rank still has all
+\(w_i\) copies available. Consequently \(d(x)\), rather than a vector of
+rank-specific discarded counts, is sufficient. This is an exact
+aggregation, not an independence or with-replacement approximation.
+
+\subsection{The recurrence}
+
+For any continuation-value function \(F\), let \(T F(x)\) be its expected
+value after one more draw, including immediate resolution. Suppressing
+unchanged state components, define
+\begin{align}
+ n(x)\,T F(x)
+ ={}&\sum_{i\notin S} w_i F(S\cup\{i\},B,j,u,h) \notag\\
+ &+\sum_{b\notin B}F(S,B\cup\{b\},j,u,h) \notag\\
+ &+(3-j)F(S,B,j+1,u,1) \notag\\
+ &+d(x)
+ \begin{cases}
+ F(S,B,j,u+1,0),&h=1,\\
+ 0,&h=0.
+ \end{cases}
+ \label{eq:exact-transition}
+\end{align}
+The bonus sum ranges over the six bonus cards; zero-weight terms are
+omitted. In particular, drawing another Second Chance while protected
+increases \(j\), without increasing \(h\).
+
+Let \(a=0\) denote a plain cutoff and \(a=1\) its protection-aware
+version. Both versions use protection when a duplicate appears;
+only their stopping decisions differ. For cutoff \(c>0\),
+\[
+ F_{c,a}(x)=
+ \begin{cases}
+ s(x)+15,&k=7,\\
+ s(x),&k<7,\ s(x)\ge c,\ \text{and }(a=0\text{ or }h=0),\\
+ T F_{c,a}(x),&\text{otherwise}.
+ \end{cases}
+\]
+The required mean is \(F_{c,a}(\emptyset,\emptyset,0,0,0)\).
+
+\clearpage
+\section{Solo predictions and numerical validation}
+Every nonterminal transition increases \(k+|B|+j+u\) by one.
+The recurrence is therefore acyclic. The upper bound on the number of
+nonterminal states is
+\[
+ \left(\sum_{k=0}^{6}\binom{13}{k}\right)
+ 2^6
+ \left(\sum_{j=0}^{3}(2j+1)\right)
+ =4096\cdot64\cdot16
+ =4\,194\,304
+\]
+where the factors count number sets, modifier sets and possible
+$(j,u,h)$ triples. Changing terminal rewards gives the second score
+moment, survival probability and probability of reaching seven.
+
+\subsection{Distinguishing a real maximum from sampling noise}
+Table~\ref{tab:exact-cutoffs} compares the calculation with Monte Carlo (MC)
+estimates. Using the exact second moment $M_2$, the standardized discrepancy is
+\[
+ z=\frac{\overline{Y}_{\rm MC}-\mu_{\rm DP}}
+          {\sqrt{(M_{2,\rm DP}-\mu_{\rm DP}^2)/200\,000}}.
+\]
+All 18 simulated means are within 1.72 exact standard errors of their
+corresponding analytical means. The simulated standard errors differ
+from those derived from the exact second moments by at most 0.26\%.
+
+\begin{center}
+\captionof{table}{Mean solo points per round. Each $z$ measures the simulation
+error in standard errors of the mean. The DP itself has no sampling error.}
+\label{tab:exact-cutoffs}
+\rowcolors{3}{mist}{white}
+\sffamily\small
+\input{exact_table}
+\end{center}
+
+Among the nine full-score cutoffs, the exact maximum occurs at
+\textbf{27 for both rules}: 20.681960847 points for the plain rule and
+21.850429083 points for the protection-aware rule. For the latter, the
+advantage over cutoff 26 is only 0.006945983 points. The standard error
+of a difference between two independent 200,000-round sample means near
+these cutoffs is about 0.05286 points. Thus the saved protection-aware
+simulation's slightly higher mean at 26 is entirely compatible with
+the exact ranking. This comparison does not establish a maximum over
+cutoffs outside 24--32.
+
+Averaged equally over these nine cutoffs, the exact benefit of the
+protection-aware decision is 1.130885128 points. At cutoff 27 both survival
+probabilities are 66.405410\%, while Flip~7 probability rises from
+0.025391\% to 1.223606\%.
+
+\clearpage
+\section{How close is one-step gain to optimal play?}
+
+For comparison, replacing the cutoff decision by the Bellman equation
+\[
+ F_*(x)=
+ \begin{cases}
+ s(x)+15,&k=7,\\
+ \max\{s(x),T F_*(x)\},&k<7
+ \end{cases}
+\]
+gives the optimal expected score when the player tracks the sufficient
+state, including discarded-card history. Backward induction proves
+optimality because the transition graph is finite and acyclic. The
+initial value is
+\[
+ F_*(\emptyset,\emptyset,0,0,0)=22.250403414.
+\]
+The maximization uses the distribution of future cards, not knowledge
+of their order. The result is a bound for this solo model only.
+
+\subsection{Evaluating the actual one-step policy}
+To measure the cost of looking ahead only one draw, we use the same
+transition probabilities but replace the maximization with the actual
+one-step decision. Write $r=\sum_{v\in S}v$, $Q=\sum_{v\in S}v^2$,
+$d_0=d(x)+u$, and let $m$ and $b$ be the current multiplier and additive
+bonus sum. The numerator determining the sign of $G$ is
+\[
+ m(650-Q)+(30-b)+\mathbf{1}_{\{m=1\}}r
+ +15\mathbf{1}_{\{k=6\}}(79-k-d_0)-(1-h)s(x)d_0.
+\]
+The policy counts duplicates as if none had been discarded ($d_0$);
+the actual draw uses $d(x)$. Inert cards contribute zero, so removing
+them cannot change the sign. We continue when the expression is
+nonnegative and bank otherwise.
+
+\begin{center}
+\captionof{table}{Analytical solo results. Loss is the expected shortfall in points
+per round relative to optimal play. Survival counts all non-bust finishes.}
+\rowcolors{2}{mist}{white}
+\sffamily
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule Policy & Mean & Loss & Survival (\%)\\
+\midrule
+27 plain & 20.68196 & 1.56844 & 66.41\\
+27 +SC & 21.85043 & 0.39997 & 66.41\\
+One-step gain & 22.22103 & 0.02937 & 70.07\\
+Optimal continuation & 22.25040 & 0 & 68.24\\
+\bottomrule
+\end{tabularx}
+\end{center}
+One-step gain gives up only 0.02937 points per round. That gap is
+smaller than the SE of the simulated one-step mean (0.03776).
+Optimal play accepts more busts. The analytical gap also explains why
+comparing a simulated mean directly with a published value such as
+22.232 \cite{murch} cannot by itself establish equivalence.
+
+\subsection{Numerical checks}
+The finite recurrence is exact;
+the stored numbers are floating-point evaluations, not symbolic
+rationals or Monte Carlo estimates. A rational closed form gives the
+plain-cutoff-1 mean \(28885/3486\), matching the implementation.
+Three closed-form suffix checks exercise duplicate removal, redundant
+Second Chances, and bust resolution. Transition weights are checked to
+sum to the remaining deck size at every evaluated state. Repeating the
+two cutoff-27 calculations, one-step gain and optimal play with
+\texttt{long double} changes the five returned statistics by at most
+\(2.3\times10^{-13}\). Four additional 100,000-round runs of the actual
+notebook solo function agree within 3.30 estimated standard errors.
+The complete solver run, compilation and validation took 37.46 seconds.

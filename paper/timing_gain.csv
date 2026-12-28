@@ -1,0 +1,13 @@
+metric,value,unit
+gain_cold_best,292.67,us per one-step call
+gain_cold_median,301.40,us per one-step call
+gain_cached_best,0.36,us per one-step call
+gain_cached_median,0.36,us per one-step call
+gain_speedup_best,812.1,x
+gain_corpus_hands,294,hands
+gain_cache_size,294,distinct hands
+ogs_solo_cold,0.9969,ms per round
+ogs_solo_cached,0.3747,ms per round
+ogs_solo_decisions,3.79,per round
+ogs_cache_hit_rate_solo,70.8,percent
+noop_floor,0.088,us per call

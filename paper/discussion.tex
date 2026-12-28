@@ -1,0 +1,56 @@
+\section{Discussion}
+\subsection{Which rule would a player actually use?}
+For solo play, add only the number cards. Stop at 25 unless protected,
+then apply all modifiers when banking. This earns 22.153 points, just
+0.068 below one-step gain. If the running total already includes
+modifiers, 27 +SC is the best of the nine original cutoffs. The two
+numbers are not interchangeable. Counting modifiers changes when a
+hand reaches a given target.
+
+For the simulated race to 200, the matched experiment also favors
+number-only 25 +SC over the original benchmark, full-score 29 +SC.
+This does not establish a multiplayer optimum. A point estimate of
+30.59\% is not evidence that a player should memorize 29 rather than 30.
+The estimated difference is less than one additional win per hundred
+games. Nor is the 5.71 pp gain from the protection exception a universal
+property of the deck: action targets, seat position and the mix of
+opponents all contribute to the multiplayer result. In the 36-player
+elimination pilot, the same three leaders---number-only 25 +SC,
+full-score 29 +SC and one-step gain---won 63.5\% of all brackets while
+remaining close to one another, and selection into the final compressed
+win rates relative to Stage~1.
+
+\subsection{How far can we generalize?}
+The first-seat experiment reveals the strongest limitation. One-step
+gain won 48.900\% of games from the first seat versus 31.255\% from a
+random seat. For 29 +SC the rates were 46.57\% and 30.59\%.
+These gaps dwarf the differences among leading cutoffs. The simulator
+lets a player finish drawing before the next acts. An early seven-number
+finish can leave later players with no opportunity to score, and a
+Freeze can remove someone before their first draw. Random seating
+averages over those opportunities; it cannot reproduce interleaved turns.
+
+The simulator also gives decision rules incomplete information.
+It accumulates points correctly for determining the winner, but the
+objects used by strategies start each round with zero cumulative score.
+The experiment therefore cannot measure the value of adjusting risk to
+a late lead or deficit. Nor does one-step gain track all publicly visible
+cards. Its lead in the sample does not establish optimality.
+
+\subsection{A test that could change the recommendation}
+The next experiment should restore interleaved turns and pass cumulative
+scores into each decision. Compare number-only 25 +SC, full-score
+29 +SC and one-step gain
+on new games, balancing seats and table sizes and separating strong
+opponent pools from the mixed one. Record points, turns actually taken,
+and how each round ended. This would distinguish an advantage from
+denying turns to opponents from an advantage in the player's own score.
+At a win probability near 0.30, independent samples would need roughly
+65,000 games per rule for a 95\% margin of 0.5 pp on a pairwise difference
+($2(1.96)^2(0.3)(0.7)/0.005^2$).
+
+\noteBox{What the simulations establish.}{For a fixed solo cutoff, continuing
+while protected can add points without causing a new bust. Multiplayer
+recommendations depend on the objective: a higher average final score
+can coexist with fewer wins. The experiments proposed next ask how
+players might adapt to opponents and to different incentives.}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 340">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".75" fill="white" opacity=".34"/>
+    </pattern>
+    <pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M0 0v5" stroke="white" stroke-width="1.25" opacity=".25"/>
+    </pattern>
+    <filter id="shadow" x="-35%" y="-30%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="1" dy="10" stdDeviation="9" flood-color="#102c63" flood-opacity=".19"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="1.7" flood-color="#112956" flood-opacity=".17"/>
+    </filter>
+    <path id="seven" d="M-32-46h66v17L-3 46h-26L9-26h-41z"/>
+    <path id="eight" fill-rule="evenodd" d="M0-48c20 0 32 10 32 26 0 9-5 16-12 20 10 4 16 11 16 22C36 38 22 48 0 48s-36-10-36-28c0-11 6-18 16-22-7-4-12-11-12-20 0-16 12-26 32-26zm0 18a10 10 0 1 0 .01 0zm0 36a12 12 0 1 0 .01 0z"/>
+    <path id="nine" fill-rule="evenodd" d="M0-48c22 0 36 15 36 34 0 12-6 22-13 32L4 46h-27L0 14c-19 3-36-9-36-29 0-19 14-33 36-33zm0 20a13.5 13.5 0 1 0 .01 0z"/>
+    <path id="spark" d="M0-11Q1-1 10 0 1 1 0 11-1 1-10 0-1-1 0-11"/>
+    <g id="face">
+      <rect x="-76" y="-109" width="152" height="221" rx="14" fill="#cad3ea"/>
+      <rect x="-76" y="-110" width="152" height="220" rx="14" fill="#fffef8"/>
+      <rect x="-70" y="-104" width="140" height="208" rx="10" fill="currentColor"/>
+      <rect x="-66" y="-100" width="132" height="200" rx="7" fill="url(#dots)" stroke="#fff" stroke-opacity=".65"/>
+      <path fill="currentColor" stroke="white" stroke-opacity=".66" d="M0-89 10-66 26-78 27-54 48-59 42-38 61-35 50-16 65 0 50 16 61 35 42 38 48 59 27 54 26 78 10 66 0 89-10 66-26 78-27 54-48 59-42 38-61 35-50 16-65 0-50-16-61-35-42-38-48-59-27-54-26-78-10-66Z"/>
+      <ellipse cx="0" cy="0" rx="46" ry="60" fill="url(#lines)"/>
+      <use xlink:href="#spark" transform="translate(49 -80) scale(.8)" fill="white"/>
+      <use xlink:href="#spark" transform="translate(-49 80) scale(.8)" fill="white"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#7194d6" stroke-width="1.4">
+    <path d="M12 222Q36 69 192 30T466 132" stroke-dasharray="4 6"/>
+    <path d="M45 269Q262 177 447 289" stroke-dasharray="4 6"/>
+    <circle cx="42" cy="137" r="4" fill="#f1f5ff"/>
+    <circle cx="436" cy="281" r="4" fill="#f1f5ff"/>
+  </g>
+  <g fill="#4366cb">
+    <use xlink:href="#spark" transform="translate(105 50) scale(1.25)"/>
+    <use xlink:href="#spark" transform="translate(88 64) scale(.65)"/>
+    <use xlink:href="#spark" transform="translate(451 226)"/>
+    <use xlink:href="#spark" transform="translate(369 36) scale(.8)"/>
+  </g>
+  <g transform="translate(132 181) rotate(-21)" filter="url(#shadow)" fill="white">
+    <use xlink:href="#face" color="#e65a36"/>
+    <use xlink:href="#seven" transform="translate(-50 -80) scale(.23)"/>
+    <use xlink:href="#seven" transform="translate(50 80) scale(-.23)"/>
+    <use xlink:href="#seven" y="5" fill="#a63726"/>
+    <use xlink:href="#seven"/>
+  </g>
+  <g transform="translate(241 147) rotate(-3)" filter="url(#shadow)" fill="white">
+    <use xlink:href="#face" color="#078879"/>
+    <use xlink:href="#eight" transform="translate(-50 -80) scale(.23)"/>
+    <use xlink:href="#eight" transform="translate(50 80) scale(-.23)"/>
+    <use xlink:href="#eight" y="5" fill="#005952"/>
+    <use xlink:href="#eight"/>
+  </g>
+  <g transform="translate(350 177) rotate(16)" filter="url(#shadow)" fill="white">
+    <use xlink:href="#face" color="#3057d5"/>
+    <use xlink:href="#nine" transform="translate(-50 -80) scale(.23)"/>
+    <use xlink:href="#nine" transform="translate(50 80) scale(-.23)"/>
+    <use xlink:href="#nine" y="5" fill="#182f92"/>
+    <use xlink:href="#nine"/>
+  </g>
+</svg>

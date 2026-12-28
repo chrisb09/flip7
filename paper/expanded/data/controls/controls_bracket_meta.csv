@@ -1,0 +1,2 @@
+brackets,total_games,stage1_games,final_games,stage1_exhausted_games,stage1_exhausted_pct,final_exhausted_games,final_exhausted_pct,any_exhausted_brackets,any_exhausted_pct,mean_champion_score,winner_lt_200,seed,chunk_size,threads,elapsed_s
+100000,700000,600000,100000,0,0.000000,0,0.000000,0,0.000000,218.175170,0,20261227,1000,3,12.0493

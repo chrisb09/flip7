@@ -1,0 +1,110 @@
+\section{Table size and opponent composition}
+\label{sec:lineups}
+
+Did the leading candidates draw unusually favorable opponents?
+The replay covers 24, 26, 29 and 30 +SC and one-step gain. Three workers
+reconstructed the eight original seed streams per policy. The 15 checks
+of wins, total points and rounds match exactly. Historical records
+for individual games were unavailable for comparison.
+
+\subsection{Balance and rare lineups}
+
+Each table size accounted for 3,240--3,440 games per candidate
+against 3,333 expected.
+Five size-balance tests and 30 opponent-slot balance tests (one per
+candidate and size) give a minimum unadjusted Pearson \(p=0.00364\);
+the minimum Holm-adjusted \(p\) across all 35 tests is \(0.127\).
+Thus no marginal imbalance was detected after multiple testing adjustment.
+
+Indeed, detailed lineups are sparse. With \(n-1\) opponent slots, there
+are \(\binom{15+n-2}{n-1}\) possible \emph{unordered} compositions:
+120 at a three-player table but 116,280 at an eight-player table.
+For \(29+\mathrm{SC}\), all 120 three-player compositions occurred.
+At eight players, 3,295 games contained 3,225 distinct compositions;
+3,157 compositions occurred just once, accounting for 95.8\% of games.
+At sizes five through eight no game featured only one repeated opponent
+type (1.06 expected). Exact-lineup rankings are therefore unreliable.
+
+\subsection{Stratifying wins and points by table size}
+
+\begin{center}
+\sffamily\small
+\setlength{\tabcolsep}{4pt}
+\captionof{table}{Estimates $\pm$ 95\% margins. ``Equal size'' gives each
+table size weight $1/6$ instead of using its observed share of games.}
+\label{tab:lineups-size}
+\begin{tabularx}{\linewidth}{Xccccc}
+\toprule
+Players & \(24+\mathrm{SC}\) & \(26+\mathrm{SC}\) &
+ \(29+\mathrm{SC}\) & \(30+\mathrm{SC}\) & One-step \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Win rate (\%)}}\\
+3 & \(44.7\pm1.7\) & \(44.4\pm1.7\) & \(45.9\pm1.7\) & \(42.7\pm1.7\) & \(46.6\pm1.7\)\\
+4 & \(34.9\pm1.6\) & \(36.4\pm1.6\) & \(36.7\pm1.6\) & \(35.5\pm1.6\) & \(37.2\pm1.6\)\\
+5 & \(28.4\pm1.5\) & \(30.3\pm1.6\) & \(30.4\pm1.6\) & \(30.0\pm1.6\) & \(30.1\pm1.6\)\\
+6 & \(25.4\pm1.5\) & \(24.9\pm1.5\) & \(27.0\pm1.5\) & \(26.5\pm1.5\) & \(27.5\pm1.5\)\\
+7 & \(20.5\pm1.4\) & \(22.4\pm1.4\) & \(22.5\pm1.4\) & \(23.2\pm1.4\) & \(24.5\pm1.5\)\\
+8 & \(18.0\pm1.3\) & \(18.2\pm1.3\) & \(21.2\pm1.4\) & \(21.8\pm1.4\) & \(21.5\pm1.4\)\\
+Equal size & \(28.66\pm0.61\) & \(29.45\pm0.62\) & \(30.62\pm0.63\) &
+ \(29.95\pm0.63\) & \(31.24\pm0.63\)\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Mean final points}}\\
+3 & \(179.2\pm1.5\) & \(177.3\pm1.6\) & \(178.0\pm1.7\) & \(175.0\pm1.7\) & \(179.3\pm1.6\)\\
+4 & \(171.1\pm1.6\) & \(169.7\pm1.7\) & \(169.2\pm1.8\) & \(168.2\pm1.8\) & \(172.1\pm1.7\)\\
+5 & \(165.2\pm1.7\) & \(164.7\pm1.7\) & \(163.5\pm1.8\) & \(161.5\pm1.8\) & \(165.1\pm1.7\)\\
+6 & \(160.8\pm1.7\) & \(159.4\pm1.7\) & \(158.8\pm1.8\) & \(157.7\pm1.8\) & \(162.6\pm1.7\)\\
+7 & \(156.1\pm1.7\) & \(156.8\pm1.7\) & \(153.1\pm1.8\) & \(152.4\pm1.8\) & \(158.2\pm1.7\)\\
+8 & \(151.5\pm1.7\) & \(152.1\pm1.7\) & \(151.2\pm1.8\) & \(150.1\pm1.9\) & \(155.0\pm1.8\)\\
+Equal size & \(163.97\pm0.67\) & \(163.36\pm0.69\) & \(162.31\pm0.72\) &
+ \(160.82\pm0.74\) & \(165.37\pm0.69\)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For 29 +SC, wins fell from 45.9\% at three players to 21.2\% at eight,
+while final points fell from 178.0 to 151.2. Equal weighting changed
+each candidate's overall win rate by less than 0.13 pp. With equal
+weights, 29 +SC still beat 24 +SC by 1.96 pp (95\% CI: 1.08 to 2.84)
+despite scoring 1.65 fewer points. Its lead over 30 +SC remained
+uncertain at 0.67 pp (95\% CI: $-0.21$ to 1.56).
+
+\clearpage
+\section{Which opponents change the result?}
+
+To separate opponent composition from size, we fit two additive models
+per candidate, one for its win indicator and one for final points:
+\[
+ Y_g=\alpha_{n_g,s_g}+\sum_{j=1}^{15}\beta_j C_{gj}+\varepsilon_g,
+ \qquad \sum_{j=1}^{15}\beta_j=0.
+\]
+Here \(C_{gj}\) counts opponents of type \(j\), and the 33 size--seat
+fixed effects \(\alpha_{n,s}\) control both table size and candidate
+position. All opponent counts enter together; the sum-zero constraint
+identifies their coefficients because \(\sum_j C_{gj}=n_g-1\).
+Under this working model, \(\beta_j\) is the association of replacing
+one uniformly mixed opponent with type \(j\), at the same size and
+candidate seat. It is not a head-to-head win rate. We use game-level
+leverage-adjusted, heteroskedasticity-consistent standard errors
+(HC3); the win model is a
+linear-probability model, not a logistic model.
+
+\fullplot{opponents}{Associations for 29 +SC relative to an opponent from
+the uniform mixture, at the same size and seat. Positive values favor
+the candidate. Bars show pointwise 95\% HC3 intervals.}{fig:opponents}
+
+Across the five focal
+candidates, substituting a coin-flip opponent is associated with
+4.77--6.29 percentage points more wins, whereas substituting a one-step
+opponent is associated with 2.55--4.39 points fewer wins. These
+directions survive Holm correction across 150 tests (five candidates,
+two outcomes, 15 opponent types).
+For \(29+\mathrm{SC}\), an always-draw opponent increases wins by
+2.78 points without a detectable mean-score increase
+(Figure~\ref{fig:opponents}). Opponent composition can therefore
+change relative success without a parallel change in average points.
+
+\paragraph{Limits.}
+The model averages over sizes and assumes additive effects. It cannot
+tell us whether a pair of opponents is unusually strong together or
+whether moving one of them to a particular seat changes the result.
+

@@ -1,0 +1,88 @@
+\section{Runtime and computational cost}\label{sec:timing}
+\subsection{Original elapsed times}
+The original simulations used eight worker processes, each with a
+private cache of one-step gains keyed by the sorted hand. The recorded
+times sum to 516 seconds (8 minutes 36 seconds). They cover the four
+simulation loops, not notebook development, additional analyses or
+compilation. The archive records elapsed time per experiment rather
+than per strategy. We therefore measured strategy costs separately.
+
+\begin{center}
+\captionof{table}{Wall-clock times from the original simulation logs.
+Throughput is the total workload divided by elapsed time across all workers.}
+\rowcolors{2}{mist}{white}
+\sffamily
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule Run & Workload & Seconds & Throughput\\
+\midrule
+Solo & 5,800,000 rounds & 43.48 & 133,392 rounds/s\\
+Random seat & 580,000 games & 221.35 & 2,620 games/s\\
+First seat & 580,000 games & 203.28 & 2,853 games/s\\
+Pool tournament & 100,000 games & 47.87 & 2,089 games/s\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{New measurements on the local machine}
+The benchmark ran on 13 December 2026 on an Intel Core i5-8250U
+(four cores, eight hardware threads, 1.60 GHz base), with 7.6 GiB
+of memory, Ubuntu 24.04.4, Linux 6.8.0-155 and CPython 3.12.3.
+It used one process. Other work ran concurrently: one-minute load
+averages were 5.12 at the start and 4.69 at the end. Small timing
+differences between adjacent cutoffs are not evidence of intrinsically
+different computational complexity.
+
+\textbf{Individual decisions.} Each policy faced the same 294 distinct
+hands, 42 per number-card count from zero to six. We supplied a fixed
+five-player context with nonzero standings so that score-aware rules
+executed their arithmetic. Two warm-up passes preceded 20 measured
+passes. The table reports the fastest and median pass, divided by 294.
+An immediate return took roughly $0.09\,\mu$s. Values near this floor
+are hard to distinguish. The fixed-draw counter resets once per pass,
+so most calls to that rule test an exhausted counter.
+
+\textbf{Whole simulations.} We timed four batches of 1,000 solo rounds
+and four of 150 five-player games per policy, reporting median time per
+round or game. The candidate always occupied the first seat in this
+timing experiment. Its four opponents came from the original pool.
+A wrapper counted the candidate's decisions. Game time includes deck
+handling and all opponents, so it cannot be attributed to the candidate alone.
+
+\subsection{The cost of calculating versus recalling a gain}
+For the gain function alone, the best of 12 passes took $292.67\,\mu$s
+per uncached call (median $301.40\,\mu$s), versus $0.36\,\mu$s on a cache
+hit. The roughly 800-fold ratio applies to repeat lookups only.
+In a separate comparison using identical solo seeds, the median fell
+from 0.997 to 0.375 ms per round with 70.8\% cache hits. The per-policy
+benchmark below reused this cache, so its one-step round time differs.
+
+\clearpage
+\section{Per-policy measurements}
+One microsecond ($\mu$s) is one thousandth of a millisecond (ms).
+The first two columns time a single decision on the matched corpus.
+The remaining columns show elapsed time and mean candidate decisions
+per complete round or game. A fast decision need not imply a fast game:
+always draw made more than three times as many calls per game as coin flip.
+
+\begin{center}
+\captionof{table}{Single-process benchmarks. The one-step row uses caching.
+Decision times in that row are warm lookups; full simulations include misses.}
+\rowcolors{3}{mist}{white}
+\sffamily\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{Xrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Decision ($\mu$s)} & \multicolumn{2}{c}{Solo round} & \multicolumn{2}{c}{Five-player game}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Policy & Best & Median & ms & Calls & ms & Calls\\
+\midrule
+\timingRows
+\bottomrule
+\end{tabularx}
+\end{center}
+One-step gain took 0.196 ms per solo round in this benchmark, compared
+with about 0.01--0.03 ms for most cutoffs. The GLM rule took longer per
+matched decision than a cached one-step call because it reads the other
+players' hands. These are execution times for Python implementations,
+not estimates of human thinking time.

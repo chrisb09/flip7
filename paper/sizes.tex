@@ -1,0 +1,148 @@
+\section{What changes at larger tables?}\label{sec:sizes}
+We ran 2,000 new games for each of 47 policies at each size: 564,000
+games in total. The 29 original policies are joined by 18 number-only
+cutoffs. Opponents still come from the original 15-label pool and the
+focal seat is uniform. In one test game per cell, adding counters
+preserved scores, winners, round counts and the final random generator
+state relative to the uncached engine.
+
+\begin{center}
+\captionof{table}{Four contrasting rules from the fixed-size sweep.
+Wins and final points are per game. Draws, distinct numbers held (Num.),
+seven-card finishes and missed turns (Miss) are per round, including
+rounds in which the player never acted. All 282 cells are in \texttt{field.csv}.}
+\small\sffamily\setlength{\tabcolsep}{5pt}\rowcolors{2}{mist}{white}
+\begin{tabular}{lrrrrrrrr}
+\toprule Rule & Size & Win \% & Points & Rounds & Draws & Num. & Seven \% & Miss \%\\
+\midrule
+\csname @@input\endcsname size_rows.tex
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{How to interpret a shorter hand}
+Draws include forced cards, actions and cancelled or fatal duplicates.
+Miss counts rounds in which the turn never began, for example after
+an earlier Freeze or another player's seven. It excludes a player who
+began a turn but never made a voluntary decision. The latter distinction
+matters when a forced draw ends the hand. A lower draw count can reflect
+fewer opportunities rather than a more cautious decision.
+
+For number-only 25 +SC, missed turns rose from 8.9\% to 13.4\%
+between three and eight seats. Yet seven-card finishes stayed near
+one per hundred rounds. Always draw completed roughly ten times as
+many sevens while winning far fewer games.
+
+Win-rate margins are at most 2.2 percentage points (pp) per cell at
+nominal 95\% confidence. For round statistics we divide total events by
+total rounds. With $G$ games, game totals $Y_g$ and round counts $R_g$,
+the estimated standard error of $\hat p=\sum Y_g/\sum R_g$ is
+$\sqrt{G\sum_g(Y_g-\hat p R_g)^2/(G-1)}/\sum_g R_g$.
+This keeps rounds within the same game together.
+
+\clearpage
+\section{Ignoring modifiers in multiplayer}
+For the same cutoff, the number sum can never exceed the full score.
+Ignoring modifiers can therefore turn a stop into a draw. It need not
+raise the final score: a player who continues with a valuable multiplier
+can lose the whole hand.
+
+\fullplot{field-cutoffs}{Fixed-size sweep, averaging the six table sizes
+equally. Each point summarizes 12,000 independent games. Bars show
+pointwise 95\% margins. The two series are offset slightly for legibility.
+Horizontal axis: stopping cutoff.}{fig:field-cutoffs}
+
+\subsection{Longer hands, more wins and lower scores}
+Averaging equally over nine cutoffs and six table sizes gives the
+following differences. The comparison holds the cutoff fixed before
+averaging; it does not select each rule's most favorable result.
+\begin{center}
+\captionof{table}{Number-only minus full score, with approximate 95\%
+margins from independent cells. Draws and sevens are per round.}
+\sffamily\small
+\begin{tabularx}{\linewidth}{Xrrrr}
+\toprule Rule & Draws & Seven (pp) & Wins (pp) & Final points\\
+\midrule
+Plain & $+0.204\pm0.006$ & $+0.041\pm0.008$ & $+2.17\pm0.36$ & $-0.42\pm0.44$\\
++SC & $+0.188\pm0.007$ & $+0.071\pm0.031$ & $+1.05\pm0.38$ & $-1.50\pm0.45$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For +SC, number-only 28 had the highest observed cutoff win rate
+(31.79\%), but its lead over number-only 25 was only 0.22 pp with a
+margin of 1.16 pp, even before accounting for selecting the maximum.
+At 32, the number-only rule won 28.04\% and scored 153.64 points,
+compared with 29.01\% and 157.25 points for full score. The average
+advantage does not extend uniformly across the grid.
+
+\clearpage
+\section{Does the solo recommendation travel?}
+To compare number-only 25 +SC against close alternatives, we generated
+3,000 further tables at each size. Each table was played four times,
+once per focal policy, for 72,000 games. We matched seat, opponent
+labels and the initial shuffle of each corresponding round. A different
+choice can still change who gets the next card or how long a game lasts.
+
+\fullplot{paired}{Number-only 25 +SC minus each comparator on the same
+tables. Both full-score rules use +SC. Positive values favor number-only
+25. Bars are pointwise 95\% intervals from the standard error of paired
+differences. Individual comparisons are exploratory.}{fig:paired}
+
+\subsection{More wins with fewer points}
+Giving each table size equal weight, number-only 25 +SC won 31.49\%
+of its games, compared with 29.76\% for full-score 27 +SC, 30.05\%
+for full-score 29 +SC and 30.90\% for one-step gain. Its advantage
+over full-score 29 was 1.44 pp (95\% interval 0.91 to 1.98) and
+2.38 final points (1.95 to 2.81). Against one-step it won an extra
+0.59 pp (0.19 to 1.00) despite averaging 0.82 \emph{fewer} points
+(0.53 to 1.10 fewer). These intervals use the square root of the
+sum of the six independent size-specific variances divided by six.
+
+The number-only rule's win rate fell from 47.23\% at three seats to
+22.10\% at eight, while its mean final score fell from 179.70 to
+152.50. More opponents create more chances for somebody else to reach
+200 first. These data cannot isolate competition from changes in action
+targets and lost turns.
+
+\noteBox{Check against the independent sweep.}{Against one-step gain,
+number-only 25 +SC was 0.49 pp \emph{behind} in the fixed-size sweep
+(95\% margin 1.16 pp). That less precise estimate is compatible with
+either ordering. Treat the small matched advantage as a finding to
+replicate, not a guarantee of better play.}
+
+\clearpage
+\subsection{Reaching 200 versus winning at the table}
+Because every win in the race to 200 requires a score of at least 200,
+we can split $\Pr(T\ge 200)$ into wins and losses in which another
+player finishes even higher in the final round:
+\[
+ \Pr(T\ge 200)=\Pr(\text{win})+\Pr(T\ge 200\text{ and lose}).
+\]
+\begin{center}
+\captionof{table}{Matched-table decomposition of $\ge 200$ finishes
+(18,000 matched tables, weighted equally across three to eight seats).
+$\ge 200$ equals Win plus Loss $\ge 200$; Win$\mid\ge 200$ is the
+conditional conversion rate overall and at three and eight seats.}
+\label{tab:paired-200}
+\small\sffamily\setlength{\tabcolsep}{5pt}\rowcolors{2}{mist}{white}
+\begin{tabular}{lrrrrrr}
+\toprule Policy & $\ge 200$ (\%) & Win (\%) & Loss $\ge 200$ (\%) & Win$\mid\ge 200$ (\%) & $N{=}3$ (\%) & $N{=}8$ (\%)\\
+\midrule
+\csname @@input\endcsname paired_200_rows.tex
+\bottomrule
+\end{tabular}
+\end{center}
+Table~\ref{tab:paired-200} separates two distinct mechanisms. Against
+full-score 29 +SC, number-only 25 +SC won 1.44\,pp more often because it
+reached 200 more often ($+1.49$\,pp, 95\% interval 0.95 to 2.04), while
+its rate of losing at $\ge 200$ was essentially unchanged ($+0.05$\,pp,
+$-0.31$ to $+0.41$). Against one-step gain, both reached 200 equally
+often ($35.57\%$ versus $35.52\%$, $+0.06$\,pp, $-0.35$ to $+0.47$),
+but one-step gain lost more often after crossing 200 ($4.62\%$ versus
+$4.08\%$, difference $-0.54$\,pp, 95\% interval $-0.86$ to $-0.22$).
+Across table sizes, unconditional $\ge 200$ losses stayed near
+3.5--5.3\%, yet because reaching 200 became half as common at larger
+tables ($51.27\%$ at three seats versus $25.73\%$ at eight for
+number-only 25 +SC), the share of $\ge 200$ runs ending in a loss roughly
+doubled from 7.9\% to 14.1\% (and from 7.1\% to 17.2\% for full-score
+29 +SC).

@@ -1,0 +1,20 @@
+\subsection{The cost of a loss}
+We replayed the original random streams to recover final scores.
+With win probability $p$,
+\[
+ \mathbb{E}[T]=p\,\mathbb E[T\mid\text{win}]+(1-p)\,\mathbb E[T\mid\text{loss}].
+\]
+Compared with 24 +SC, 29 +SC won more often and finished with more
+points in wins (217.29 versus 215.74). But in losses, which account for
+about seven games in ten, it averaged 138.05 rather than 143.16.
+This lowered its overall mean by 1.66 points (95\% CI: 0.66 to 2.67).
+
+\fullplot{scores}{At 29 +SC, more totals fall below 100 (14.81\% versus
+11.37\%) and more reach 200 (34.75\% versus 33.44\%). The dotted line
+marks 200. Crossing it need not win if an opponent finishes higher.}{fig:scores}
+These are different sets of losses, not a five-point penalty in every losing game.
+Splitting $\ge 200$ finishes into wins and losses shows the gain: 24 +SC
+reached 200 in 33.44\% of games (28.65\% wins, 4.79\% losses at
+$\ge 200$; 85.69\% conversion) versus 34.75\% for 29 +SC (30.59\% wins,
+4.16\% losses; 88.04\% conversion) and 35.61\% for one-step gain
+(31.26\% wins, 4.36\% losses; 87.77\% conversion).

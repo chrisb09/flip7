@@ -1,0 +1,22 @@
+{
+  "games": 518728105,
+  "families": 1,
+  "seats_per_size": 260000000,
+  "seed": 20261227001,
+  "seconds": 1660.489185819024,
+  "threads": 8,
+  "flags": [
+    "-O3",
+    "-march=native",
+    "-std=c++17",
+    "-pthread",
+    "-Wall",
+    "-Wextra"
+  ],
+  "sha256": {
+    "game.hpp": "ecc6f1eb89ce46c5906a2ca18501cf8bfa25fd2fa5667c9abe8c04309ecdb46c",
+    "sweep.cpp": "9da49dca1e4794fef8707ee020c84174e409163133fc6a103a56d7ba8bc61987",
+    "run.py": "50f25e9d2fdc93aa5d3b09cedae1f1d988c98dd1b0d0202b111ebc56493dcb1d"
+  },
+  "compiler": "13.3.0"
+}

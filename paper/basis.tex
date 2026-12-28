@@ -1,0 +1,91 @@
+\clearpage
+\section{Should a modifier make you stop?}\label{sec:basis}
+The original sweep compares the modified score $s=mr+b$ with the
+cutoff, where $r$ is the number-card sum, $m$ the multiplier and $b$
+the sum of additive modifiers. A second family compares $r$ alone
+with the cutoff. Both bank $s$ and earn the same 15-point bonus.
+Both have plain and +SC versions. We call these the \textbf{full-score}
+and \textbf{number-only} rules.
+
+\fullplot{bases}{Exact solo means. Only the quantity compared with the
+cutoff changes. The best number-only cutoff is lower in both panels.
+The vertical scales differ so that the shape of each curve is visible.}{fig:bases}
+
+\subsection{The best rule depends on what the player counts}
+With +SC, number-only 25 earns 22.15287 points, compared with 21.85043
+for full-score 27. The simpler rule gains 0.30245 points and comes
+within 0.09753 of the solo optimum. It finishes seven slightly \emph{less}
+often (1.2200\% versus 1.2236\%). Its advantage is not a higher bonus
+rate. At the same cutoff of 29, however, ignoring modifiers reduces
+the mean from 21.665 to 21.531. Changing the score basis calls for
+retuning the cutoff.
+
+\subsection{Why can the full score mislead?}
+An unprotected hand of 12, 8 and $\times2$ is worth 40 points, yet
+only 18 of 91 unseen cards duplicate a held number. The multiplier also
+doubles future safe numbers. The one-step gain is
+$[2(650-12^2-8^2)+30-18(40)]/91=2.13$ points.
+A full-score cutoff of 27 stops, whereas number-only 25 draws.
+An additive modifier, in contrast, raises the stake without increasing
+the value of the next safe number. This distinction motivates testing
+different weights for the two modifier types.
+
+\clearpage
+\section{An independent calculation for number-only rules}
+\label{sec:insert}
+The new stopping rule has a useful mathematical property: the six
+modifiers change the payoff but never the decision. In solo play we
+can remove them along with the six inert action cards and then average
+over where they would have been drawn. The shorter deck contains
+79 number cards and three Second Chances.
+
+\subsection{Counting draws and restoring the score}
+Run the recurrence of Section~\ref{sec:exact-solo} without the modifier
+set $B$. The remaining deck size becomes $82-k-j-u$ and the decision
+uses the number sum. At termination let $D$ be the number of cards
+drawn from this shortened deck, including a final duplicate on a bust.
+Each removed card can be inserted in any of 83 gaps with equal marginal
+probability. Exactly $D$ gaps precede the last relevant draw. Thus
+\[
+ \mathbb{E}[\text{all cards drawn}\mid D]=D+12D/83.
+\]
+There is no independence assumption about the insertions: only the
+marginal probabilities enter the expectation. On a surviving hand with
+raw sum $r$ and $k$ distinct numbers, the conditional mean reward is
+\[
+ r + 15\mathbf{1}_{\{k=7\}} + (r+30)D/83.
+\]
+The multiplier contributes $r$ if present and the five additive
+modifiers total 30. A bust still earns zero. The same calculation gives
+the always-draw benchmark by disabling the voluntary stop.
+
+\subsection{How far must the search extend?}
+The largest possible sum before reaching seven is
+$7+8+9+10+11+12=57$. Every higher number-only cutoff is therefore
+equivalent to always drawing. Evaluating 1 through 57 and that final
+case covers all positive integer number-only cutoffs. The best is
+25 with or without the protection exception. For full-score rules the
+comparison remains limited to 24--32.
+
+The full recurrence in Appendix~\ref{sec:hands} retains all modifiers.
+For the 18 overlapping number-only policies, both calculations agree
+to within $3\times10^{-14}$ on all five quantities below.
+
+\begin{center}
+\captionof{table}{Analytical number-only results. Draws count every physical
+card drawn. Distinct counts different number values seen, including
+those in hands that ultimately bust.}
+\rowcolors{2}{mist}{white}
+\sffamily
+\begin{tabularx}{\linewidth}{Xrrrrr}
+\toprule Rule & Points & Draws & Distinct & Survival (\%) & Seven (\%)\\
+\midrule
+25 plain & 21.036 & 4.056 & 3.042 & 66.57 & 0.016\\
+24 +SC & 22.145 & 4.164 & 3.087 & 68.46 & 1.177\\
+25 +SC & 22.153 & 4.253 & 3.141 & 66.57 & 1.220\\
+26 +SC & 22.100 & 4.347 & 3.197 & 64.49 & 1.268\\
+29 +SC & 21.531 & 4.646 & 3.369 & 57.24 & 1.449\\
+Always draw & 8.733 & 5.940 & 3.975 & 11.77 & 11.772\\
+\bottomrule
+\end{tabularx}
+\end{center}

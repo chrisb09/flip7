@@ -1,0 +1,2 @@
+timestamp_utc,seed,threads,total_games,cpp_seconds,games_per_sec,parity_games,parity_refills,platform,compiler,sha256_notebook,sha256_script
+2026-12-13T22:16:31.418629+00:00,2026121399,8,31664287,54.1367,584895.0,800,0,Linux-6.8.0-155-generic-x86_64-with-glibc2.39,g++ -std=c++17 -O3 -march=native -flto -pthread,83924df329dd4f0169b1131b10752d72ed7a587ea7081f524727fda3397345a9,aae2e3810403a50a531dc7859d5d89dd4f9c89d4696941adec07fa3c95d95814

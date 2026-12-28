@@ -1,0 +1,66 @@
+\section{Future work: model players and memory}
+\label{sec:model-players}
+The assistant-named policies in this paper execute fixed formulas.
+To test a model as a player, give it the rules and a fresh observation
+at every decision. First restore visible cumulative scores and
+interleaved turns. Otherwise a model could learn to exploit the order
+of play instead of learning the intended game.
+
+\subsection{The same decisions for different kinds of player}
+Compare decision-specialized models, general chat models, reasoning
+models and the programmed baselines. Supply the same public history,
+players' scores, hands, protection, active seats, pending effects and
+legal actions. Hide the deck order, random seed, opponents' prompts
+and policy identifiers. An illustrative request at a voluntary decision is:
+
+\noteBox{Example observation.}{You have 168 points. Your hand is 8, 9,
+12 and Second Chance. An active opponent has 183 points and a hand worth
+21. The other player has banked 191 in total and is out of this round.
+You may DRAW or STAY. Return exactly one legal action.}
+
+When resolving an action card, request a legal target instead. Validate
+answers in the engine, allow one standardized retry and record failures
+and fallback actions. Fix model versions, decoding settings, token budgets
+and tool access. Report latency, tokens, cost and invalid actions alongside
+wins. A separate set of identical decision snapshots would allow direct
+comparison of choices without requiring models to see the same hands
+throughout a game.
+
+\subsection{Can Jev play a sequence of turns?}
+TypeSafe's Jev accepts a state and typed questions. Its \texttt{choice}
+question can select among the legal moves and return probabilities for
+the alternatives \cite{jev}. Those probabilities describe its decision,
+not the odds of winning the game. The published System One request
+schema (version 0.2.0) lists model, state, questions and assets, with
+no conversation identifier or prompt-cache control. To play many
+turns, the engine can keep the record and include the relevant public
+history in each new state.
+
+Some general-purpose language model interfaces also let a client
+link responses into a conversation \cite{state}. Use an explicit
+engine-maintained history across all players to make the information
+comparable. Where supported, caching an unchanged prefix such as the
+rules may reduce cost or latency \cite{cache}. It neither selects
+which observations to retain nor establishes that a model has learned
+anything about a particular opponent.
+
+\subsection{Does the player adapt to particular opponents?}
+Opponent modeling in poker provides a precedent for adapting to observed
+choices \cite{poker}. Play blocks of games with the same participants,
+rotating seats. Assign entire blocks to four conditions:
+\begin{description}[font=\sffamily\bfseries\color{sea},leftmargin=0pt]
+\item[Current state.] Give only the rules and the current public state.
+\item[Within-game history.] Retain earlier public actions in this game;
+clear the transcript at the next game.
+\item[Persistent opponents.] Keep stable pseudonyms across games and a
+bounded record of each opponent's stopping scores, targeting decisions,
+outcomes and opportunities to act.
+\item[Shuffled identities.] Supply the same amount of history but randomly
+reassign past profiles to identities. This tests whether correct attribution
+helps beyond simply seeing more examples.
+\end{description}
+Compare early and late games within blocks, then introduce unfamiliar
+opponents. Track changes in stopping decisions at comparable scores,
+protection states and standings. Use independent blocks, not individual
+turns, as units of uncertainty. A gain that disappears after identities
+are shuffled is evidence for opponent-specific adaptation.

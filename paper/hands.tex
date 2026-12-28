@@ -1,0 +1,94 @@
+\section{Solo hand lengths and seven-card rates}\label{sec:hands}
+
+\paragraph{Three different lengths.}
+All results here use the notebook's \emph{solo} routine: the first draw is
+compulsory, Freeze and Flip Three are inert, and Second Chance (SC)
+cancels a duplicate. Let $D$ count every physical draw, including actions,
+modifiers, discarded SC cards, cancelled duplicates and the busting card.
+Let $K$ count distinct number ranks in the returned hand, including zero.
+Neither is the terminal hand's size: consumed cards have left the hand.
+Crucially, the solo code \emph{retains the fatal duplicate}.
+Consequently, the archived \texttt{avg\_cards} estimates
+$E[K]+\Pr(\text{bust})$, not $E[K]$ or $E[D]$.
+Seven means seven \emph{distinct} numbers in a successful round; a bust
+with seven number cards in the returned list does not qualify.
+
+\paragraph{A different threshold, not different scoring.}
+For number sum $N$, additive bonuses $A$ and multiplier $M\in\{1,2\}$,
+the original cutoff stops when $MN+A\geq c$; a new number-only cutoff
+stops when $N\geq c$. Successful hands still receive $MN+A$ plus 15 for
+completing seven. Plain policies still cancel duplicates with SC; +SC overrides
+either cutoff while protection is held.
+
+\begin{center}
+\captionof{table}{Exact finite-deck solo comparison. ``Full'' uses the
+modified score to stop; ``Number'' uses only the undoubled number sum.
+Seven frequencies are percentages of \emph{all} rounds, not survivors.}
+\label{tab:hands-cutoffs}
+\small\sffamily\rowcolors{4}{mist}{white}
+\input{hands_cutoffs}
+\end{center}
+
+Ignoring modifiers \emph{in the decision} moves the best tested cutoff
+from 27 to 25 for both plain and +SC rules.
+The best number-only +SC rule earns 22.15287 points, versus 21.85043
+for the best tested full-score +SC rule: a gain of 0.30245 points.
+This remains below one-step gain (22.22103), but requires no evaluation
+of individual next-card outcomes. Their seven rates are almost identical
+(1.22001\% versus 1.22361\%): the gain is not from completing seven more often.
+The change is not universally beneficial: at cutoff 32, number-only
++SC earns 20.38449, versus 20.98589 for full-score +SC.
+
+\paragraph{The seven-number tradeoff.}
+At full-score cutoff 27, protection-aware continuation raises the exact
+seven probability from 0.02539\% to 1.22361\%, while leaving survival
+unchanged at 66.40541\%. Mean draws rise from 4.025 to 4.225 and distinct
+numbers from 3.012 to 3.115. The additional seven bonuses contribute
+only $15(0.0122361-0.0002539)=0.180$ of the 1.168-point mean gain;
+most of the improvement is other scoring on protected continuations.
+Raising a cutoff further increases seven finishes but eventually lowers
+mean points. Maximizing seven probability is therefore not the same
+objective as maximizing score.
+
+\paragraph{Calculation and replication.}
+\texttt{hands.py} extends the existing finite-deck recurrence without
+editing \texttt{exact.py}. It changes only the stopping predicate and
+adds distinct-count and draw rewards. Six inert cards are removed in the
+recurrence; $E[D]=(95/89)E[T]$ restores them, where $T$ counts draws from
+the 88-card effective deck. Fresh notebook runs retain all 94 cards.
+Each original policy receives 200,000 new rounds, eight batches seeded
+$20{,}261{,}213+100i+b$, with zero-based policy $i$ and batch $b$.
+Gain is cached and round state reset. Four number-only cases receive
+100,000 validation rounds each under separate seeds.
+
+\clearpage
+\begin{center}
+\captionof{table}{Fresh solo runs for all 29 original policy labels.
+Means include busts. All draws is $E[D]$; distinct numbers is $E[K]$.
+Seven is the unconditional completion percentage. These are new
+estimates, not the archived results.}
+\label{tab:hands-solo}
+\small\sffamily\rowcolors{2}{mist}{white}
+\input{hands_table}
+\end{center}
+
+The sampled one-step mean of 22.296 exceeds the exact optimum of
+22.250 because of sampling error. Its exact expectation is 22.221.
+The nominal ``Draw 3'' policy makes up to four physical draws here:
+its counter allows three further draws after the compulsory opening
+card. It cannot reach seven. Always draw pursues seven until completion
+or bust, so its seven percentage also equals its survival percentage;
+its much lower score illustrates the cost of pursuing that objective
+without a stopping rule.
+
+The machine-readable files \texttt{hands\_solo.csv} and
+\texttt{hands\_cutoffs.csv} include Monte Carlo standard errors and exact
+metrics respectively. The former also compares score, survival, seven
+frequency and the original number-card count against the archive;
+score and probability comparisons use the combined uncertainty of
+independent old and new runs. \texttt{hands\_meta.csv} records runtime,
+worker count and input hashes. The largest archived-versus-fresh
+discrepancies are 1.98 combined standard errors for score, 2.46 for
+survival and 2.44 for seven frequency, consistent with sampling variation
+across 29 comparisons. These findings concern solo stopping,
+not multiplayer action effects or win rates.

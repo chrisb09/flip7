@@ -1,0 +1,2 @@
+experiment,seed,chunk_size,threads,paired_lineups,n_min,n_max,matchup_games,brackets,pool_codes,focal_codes,opponent_codes,bracket_codes,elapsed_s
+all,20261227,1000,3,100000,3,18,99999,100000,400;401;325;227;230;25;26;30;402,25;26;227;402,400;326;402,402;25;26;227;230;326,171.7044

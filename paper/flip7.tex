@@ -1,0 +1,714 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage{cite}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{17344A}
+\definecolor{sea}{HTML}{006E77}
+\definecolor{rust}{HTML}{B7471C}
+\definecolor{mist}{HTML}{EFF5F6}
+\usepackage[colorlinks,allcolors=sea,
+  pdftitle={When to Stop in Flip 7: Exact Solo Theory and Multiplayer Simulation},
+  pdfauthor={Christian F. Brinkmann, Thomas Norrenbrock, Tobias H. Brinkmann}]{hyperref}
+\usepackage{stfloats}
+
+\begin{document}
+
+\title{When to Stop in \textit{Flip 7}:\\
+Exact Solo Theory and Multiplayer Simulation}
+
+\author{\IEEEauthorblockN{Christian F.~Brinkmann}
+\and
+\IEEEauthorblockN{Thomas Norrenbrock}
+\IEEEauthorblockA{Leibniz University Hannover\\
+Hannover, Germany}
+\and
+\IEEEauthorblockN{Tobias H.~Brinkmann}
+\IEEEauthorblockA{NORD/LB\\
+Hannover, Germany}}
+
+\maketitle
+
+\begin{abstract}
+We study when to stop drawing in \textit{Flip 7}. Our solo model treats
+Freeze and Flip Three as inert in the standard 94-card deck.
+Exact dynamic programming yields a maximum expected
+round score of 22.250 points. A simple rule earns 22.153 points per
+round (99.6\% of the optimum): stop when the number cards sum to at
+least 25, ignoring modifiers, but keep drawing while holding Second Chance.
+
+We analyze 993.18 million multiplayer games at tables of three to
+18 players. Against opponents using uniformly sampled number-only
+cutoffs from 15 to 40 with the same override, a simple rule works
+well: add one point to 24 for each pair of players, up to 29.
+Compared with a fixed cutoff of 27, this raises the win rate by
+0.143 percentage points and the bust rate per round by 2.01
+percentage points, weighting table sizes equally. When opponents also use
+full-score and plain rules, the selected number-only rule with the
+override beats its full-score counterpart by 1.045 percentage points.
+Against a mixed pool of nine policies, a number-only cutoff
+of 26 with the Second Chance override wins most often among four
+candidates.
+These results depend on the opponents, how players target action cards,
+and the exclusion of banked scores from decisions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Flip 7, optimal stopping, push-your-luck games, dynamic programming,
+Monte Carlo simulation, multiplayer race games.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Suppose you hold 29 points and a \textit{Second Chance} (SC) card in
+\textit{Flip 7} \cite{op}. Should you draw again? Without protection,
+drawing a duplicate number card erases your round score. With SC, a
+duplicate uses up your protection but leaves you with 29 points.
+In our simplified solo model, you can then stop. If you were prepared
+to bank 29 points, you risk none of them by drawing while protected.
+
+At a multiplayer table, each draw changes the shared deck and may
+introduce a \textit{Freeze} or \textit{Flip Three} action that affects
+the race to 200 points. Even without protection, two hands with the
+same score can call for different decisions. Consider two 24-point
+hands with no modifiers or SC: $\{1,11,12\}$ and $\{7,8,9\}$. Removing
+either hand from a full deck leaves 21 duplicates among 91 cards.
+Drawing an 11 or 12 would bust the first hand but add points to the
+second. If we assign zero immediate gain to Freeze and Flip Three,
+the expected gain from one draw is $-66/91\approx-0.725$ points for
+the first hand and $+6/91\approx+0.066$ points for the second.
+
+A practical stopping heuristic should be usable without tracking every
+unseen card. We ask how closely simple policies approach the exact solo
+benchmark and how their multiplayer performance varies with the objective,
+table size, and opponent policies. A cutoff policy draws below $c$ and stops
+at or above it. The suffix \textbf{+SC} overrides a voluntary stop whenever
+protection is held; \emph{plain} policies still use SC to cancel duplicates.
+
+\section{Related Work}
+Dice games pose similar stopping problems. Neller and Presser \cite{pig}
+solved two-player \textit{Pig} by accounting for both players' banked
+scores. Their analysis explains why ``hold at 20'' works well early in
+the game but can fail when a player trails or defends a lead. Zhu and
+Ma \cite{dice} and Zhu et al.\ \cite{simultaneous} used reinforcement
+learning to study two-dice and simultaneous multiplayer \textit{Pig},
+respectively. Glenn and Aloi \cite{cantstop} compared practical heuristics
+for \textit{Can't Stop}, where the large state space complicates exact analysis.
+
+Two independent online studies examine \textit{Flip 7} directly. Murch
+\cite{murch} estimated a simplified solo expectation of 22.232 points,
+suggested standing near 23 as a rough guide, and observed that higher solo
+round means could correspond to lower win rates at four- and six-player
+tables. Van den Ende \cite{dirck} simulated four-player games against
+opponents whose cutoffs were drawn uniformly from 1 to 50. A cutoff
+near 25 worked well when players continued drawing under SC. He also
+tested adjusting the cutoff by 10\% of the difference between the
+highest opponent score and the player's own score.
+
+We build on these results by deriving an exact finite-deck benchmark.
+We distinguish the automatic use of SC to cancel a duplicate from the
+decision to keep drawing while protected. We also compare two stopping
+criteria: the undoubled sum of the number cards and the modified hand
+score. In multiplayer games, we examine how table size and opponent
+policies affect mean final score, the probability of reaching 200,
+and the probability of winning.
+
+\section{Rules, Policies, and Simulation Design}
+\subsection{Deck, Scoring, and Policies}
+The 94-card deck contains one zero card ($w_0=1$) and $w_v=v$ copies of rank
+$v=1,\ldots,12$ (79 number cards in total), six modifiers ($+2,+4,+6,+8,+10,\times 2$),
+and three copies each of SC, Freeze, and Flip Three \cite{op}. For a hand
+$H$, let $H_{\rm N}$ be the set of distinct numbers held, $k=|H_{\rm N}|$
+their count, and $r=\sum_{v\in H_{\rm N}}v$ their sum. With multiplier
+$m\in\{1,2\}$ and additive modifiers totaling $b$, the modified hand score is
+\begin{equation}
+s(H) = m r + b.
+\end{equation}
+Collecting seven distinct numbers ends the round for everyone and earns
+the collector a 15-point bonus, which the multiplier does not affect.
+An unprotected duplicate causes a bust and scores zero for the round.
+A protected player discards both the duplicate and SC and keeps all
+scoring cards.
+
+The focal policies are:
+\begin{itemize}
+\item \textbf{Full-score cutoffs:} The plain rule draws when $s(H)<c$.
+The +SC rule also draws whenever the player holds SC.
+\item \textbf{Number-only cutoffs:} Both variants use $r<c$ as the
+cutoff test. Players still bank the full score, including any bonus.
+\item \textbf{Hand-aware one-step gain:} Draw if the expected change
+in score from one draw, $G(H)$, is nonnegative. The calculation removes
+only the player's scoring cards and any held SC from the 94-card deck.
+It accounts for busts, protection, modifiers, and the seven-number bonus.
+Freeze and Flip Three contribute zero immediate gain.
+\item \textbf{Bellman-optimal policy:} Use dynamic programming (DP) to
+maximize the expected solo round score in each state.
+\item \textbf{Baselines:} \emph{Always draw} (never stop voluntarily) and
+\emph{Coin flip} (draw with probability $1/2$ at a voluntary decision).
+\end{itemize}
+
+\subsection{Experimental Designs and Verification}
+Table~\ref{tab:designs} summarizes the experiments. Multiplayer games
+use a single deck and interleaved turns \cite{op}. Each player keeps
+the same policy throughout a game.
+\begin{enumerate}
+\item \textbf{Exact solo DP:} We used backward induction on the 88
+effective cards that remain after omitting the three Freeze and three
+Flip Three cards. Simulated means for 18 archived
+full-score policies (200,000 rounds each) and four new number-only
+checks (100,000 rounds each) were within 1.72 and 1.40 standard errors
+(SEs) of their exact values, respectively.
+Four additional full-score checks tested cutoffs 26 and 32 with and
+without the +SC override (100,000 rounds each). Full-score 26 plain
+averaged 20.494 points against an exact mean of 20.644, a discrepancy
+of 3.30 SEs using the exact score variance. Repeating all four checks
+with a fresh seed reduced that discrepancy to 1.60 SEs; the largest
+discrepancy on repetition was 1.86 SEs. Results using \texttt{double}
+and \texttt{long double} agreed within $2.3\times10^{-13}$. An independent
+recurrence averaged over modifier placements to evaluate number-only
+cutoffs 1--57 and Always draw. For cutoffs 24--32, with and without
++SC, all five shared statistics agreed with the full-state DP within
+$3\times10^{-14}$.
+\item \textbf{Number-only sweep:} For each table size $N=3,\ldots,18$,
+we independently assigned each seat a uniform random cutoff from 15
+through 40, always with +SC. Each cutoff has about ten million
+appearances per size.
+\item \textbf{Four-family sweep:} We repeated the design with seats
+sampled uniformly from all 104 combinations of cutoff, score basis
+(number-only or full), and SC rule (plain or +SC). This gives about
+2.25 million appearances per combination per size. All four families
+face the same distribution of opponents.
+\item \textbf{Matched tables:} At each size, we tested four candidates
+on the same 100,000 lineups: number-only 25 and 26, full-score 27
+(all +SC), and one-step gain. Each lineup uses a uniformly random
+focal seat. Opponents independently sample one of nine policies with
+equal probability: the four candidates, Always draw, Coin flip,
+full-score 25 plain, full-score 30~+SC, and number-only 30~+SC.
+\item \textbf{Three-player matchups:} We tested the same four candidates
+against two opponents who both used Always draw, full-score 26 plain,
+or one-step gain. Each candidate occupied each seat 33,333 times per
+opponent policy.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Study Designs and Sample Sizes.}
+\label{tab:designs}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Study & Scope & Scale & Unit \\
+\midrule
+Exact solo DP & Full 24--32; num.\ 1--57 & 3.40M & States visited \\
+Number-only & 26 rules, 3--18 players & 518,728,105 & Games \\
+Four families & 104 rules, 3--18 players & 466,855,292 & Games \\
+Matched pool & 4 candidates, 3--18 players & 6,400,000 & Games \\
+3P matchups & 4 candidates, 3 opponent rules & 1,199,988 & Games \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Multiplayer Mechanics}
+Each player receives one opening card unless an earlier action has
+already put that player out of the round. Active players then take turns
+drawing or stopping. The starting seat rotates one place each round.
+The undealt deck carries over between rounds. When it runs out, only
+discards are shuffled; even busted players' displayed cards stay in place.
+
+Freeze makes the target stop for the round and preserves the hand score.
+Flip Three forces three draws unless the target busts or collects seven
+distinct numbers. SC takes effect immediately. Other actions drawn
+during the sequence resolve afterward in draw order if the target
+survives and the round continues. The game ends when a round finishes
+with a unique leader at 200 points or more. If the leaders tie, all
+players continue.
+
+By default, Freeze and Flip Three target the active opponent with
+the highest modified hand score, or the player who drew the card if
+no opponent remains active. An extra SC goes to the active opponent
+with the lowest hand score among those without SC. If no one qualifies,
+the card is discarded. Ties favor the lowest original seat index.
+In the mixed pool, Coin flip
+chooses uniformly among its eligible action targets, including itself
+for Freeze and Flip Three. Players may stay only if they have a card
+in front of them. Neither stopping nor targeting uses cumulative scores.
+
+The publisher recommends a second deck above 18 players \cite{op}.
+Even with 18 or fewer, the draw and discard piles can both run out.
+A second problem occurs when only spare SC cards circulate among
+protected players. A duplicate shared by the remaining players can
+also circulate repeatedly as SC cancels it. We end the round and bank
+surviving hands if a requested draw finds both piles empty, a refill
+contains only SC with no eligible recipient, or a player would draw
+the round's 513th card. These are study conventions. We record all
+three cases and check sensitivity by excluding affected games.
+
+We replayed 2,500 Python games in C++ using the same card orders and
+random choices, including 100 stress tests with 18 Always draw players.
+Final scores, round counts, and per-seat counts of busts, seven-number
+finishes, and rounds without a draw agreed. The 18,108 rounds included
+19 tied leads at or above 200 and 170 early endings under our conventions
+(143 empty, 21 SC-only, six at the draw limit).
+
+\subsection{Statistical Estimation}
+We report pointwise 95\% Monte Carlo confidence intervals (CIs) using
+the normal approximation (estimate $\pm 1.96$ SE)
+\cite{morris}. Each sweep divides games at each size into 200 independent
+blocks of nearly equal length. Let $A_{gc}$ count appearances of policy
+$c$ in block $g$ and $W_{gc}$ count its wins.
+For each table size, we estimate the win probability $p_c$ by
+$\hat p_c=\sum_g W_{gc}/\sum_g A_{gc}$.
+For $B$ blocks, we estimate covariance by summing products of
+$(W_{gc}-\hat p_c A_{gc})/\sum_g A_{gc}$ for the two policies within
+each block and multiplying by $B/(B-1)$. This keeps all seats in a
+game together. We weight sizes equally within each reported range
+and sum their variances with squared weights. Conditional win rates
+divide the weighted win rate by the weighted rate of reaching 200.
+
+Maxima over the entire sample are descriptive. For a separate test,
+we select cutoffs using blocks 1--100 and evaluate those choices on
+blocks 101--200. The intervals condition on the selected rules and
+measure simulation error. They do not account for multiple comparisons
+or uncertainty about how people play.
+
+We estimate matched-pool SEs from paired differences within lineups.
+Each candidate starts with the same shuffle and focal seat, but play
+can diverge. For controlled matchups, we subtract the opponents' mean
+win indicator from the focal player's win indicator in each game and
+pool these differences across seats.
+
+\section{Exact Solo Theory}
+\subsection{Sufficient State and Bellman Solution}
+The solo model treats Freeze and Flip Three as inert, leaving 88
+effective cards. Under the publisher's rules, the last active player
+must apply both actions to themselves \cite{op}.
+
+Let $S$ and $B$ be the sets of number ranks and modifiers held,
+respectively. Let $j$ count SC cards drawn, $u$ count duplicates
+canceled by SC, and $h\in\{0,1\}$ indicate active protection. Every
+duplicate either consumes protection or causes a bust, regardless of
+rank. Thus $x=(S,B,j,u,h)$ suffices: the remaining deck contains
+$n(x)=88-k-|B|-j-u$ cards, of which
+$d(x)=\sum_{i\in S}(w_i-1)-u$ are duplicates.
+Each draw reduces $n(x)$, so the state graph is acyclic. It has at most
+$\bigl(\sum_{k=0}^6\binom{13}{k}\bigr)2^6\bigl(\sum_{j=0}^3(2j+1)\bigr)=4{,}194{,}304$
+nonterminal states.
+For a continuation value $F$, define
+\begin{equation}
+(\mathcal{T} F)(x)=\sum_y P(y\mid x,\mathrm{draw})F(y).
+\end{equation}
+Each of the following transitions has probability equal to its card
+count divided by $n(x)$:
+\begin{itemize}
+\item Each unseen rank $v\notin S$ has $w_v$ copies and adds $v$ to $S$.
+\item There are $d(x)$ duplicates. If protected, increment $u$
+and set $h=0$; otherwise, the player busts and scores zero.
+\item Each unseen modifier has one copy and is added to $B$;
+additive cards increase $b$ and $\times 2$ sets $m=2$.
+\item There are $3-j$ SC cards left. Drawing one increments $j$ and
+sets $h=1$. A player who already has protection discards the extra copy.
+\end{itemize}
+Unlisted coordinates are unchanged. With $F_*(\mathrm{bust})=0$ and
+$F_*(x)=s(x)+15$ when $k=7$, the recurrence for other states is
+$F_*(x)=\max\{s(x),(\mathcal{T}F_*)(x)\}$. The solver visits 3,404,288
+nonterminal states and gives
+\begin{equation}
+F_*(\emptyset,\emptyset,0,0,0) = 22.250403414\text{ points},
+\end{equation}
+with ties resolved in favor of drawing. The player survives 68.24\%
+of rounds and collects seven distinct numbers in 1.565\% of rounds
+(Table~\ref{tab:solo}). One-step gain earns 22.22103 points per round,
+only 0.02937 points below the optimum.
+
+\begin{table}[t]
+\centering
+\caption{Exact Solo Results. Loss Is the Mean Shortfall From the Optimum
+in Points. Draws Include Inert Action Cards.}
+\label{tab:solo}
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy & Mean & Loss & Surv.\ (\%) & Seven (\%) & Draws \\
+\midrule
+\csname @@input\endcsname solo_compact_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Second Chance and Safe Accumulation}
+At a fixed solo cutoff, continuing while protected leaves the probability
+of survival unchanged (66.41\% at full-score 27). Once a protected player
+reaches the cutoff, the +SC rule keeps drawing until a duplicate consumes
+the protection or a seventh distinct number ends the round. The player
+never needs to risk an unprotected draw after reaching the cutoff.
+
+Across full-score cutoffs 24--32, +SC raises the mean round score by
+1.131 points on average. At cutoff 27, +SC adds 1.168 points (from
+20.682 to 21.850) and increases the seven-number finish rate by a
+factor of 48 (from 0.0254\% to 1.2236\%). The 15-point bonus accounts
+for only $15(0.012236-0.000254)\approx0.180$ points of that gain.
+Additional scoring cards account for 0.989 points, calculated before rounding.
+
+Fig.~\ref{fig:sevens} shows the trade-off in chasing Flip 7: Always
+draw attains the model's upper bound of 11.772\% seven-number finishes
+(versus 8.661\% without SC), yet earns just 8.733 points per round because
+it busts on 88.23\% of rounds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{seven-rates.pdf}
+\caption{Exact probability of reaching seven distinct numbers per initiated
+solo round, including busts and voluntary stops in the denominator (log scale).}
+\label{fig:sevens}
+\end{figure}
+
+\subsection{Number-Only and Full-Score Cutoffs}
+Among the cutoffs tested, number-only 25~+SC earns 22.15287 points per
+round and full-score 27~+SC earns 21.85043, the highest means in their
+respective classes (Fig.~\ref{fig:bases}). The number-only rule gains
+0.302 points over the full-score rule and falls 0.098 points short of
+the Bellman optimum. Both rules produce similar seven-number finish
+rates (1.220\% and 1.224\%, respectively).
+
+The number-only rule avoids some early stops on hands with a multiplier.
+For example, $\{12,8,\times 2\}$ scores 40 points, so full-score 27~+SC
+stops. Number-only 25~+SC draws because the numbers sum to 20. In the
+one-step calculation, only 18 of the 91 unseen cards are duplicates,
+and the multiplier doubles the value of each new number. The expected
+gain is $[2(650-144-64)+30-18(40)]/91\approx 2.13$ points.
+Additive modifiers, by contrast, increase the points at risk on a bust
+without increasing the value of new numbers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{bases.pdf}
+\caption{Exact solo expected points for number-only and full-score cutoffs,
+with (A) and without (B) the +SC override. Both panels use the same scale.}
+\label{fig:bases}
+\end{figure}
+
+\subsection{Physical-Set Bias in Score Lookup}
+\label{sec:lookup}
+A shortcut is to average $G(H)$ over hands of one to six distinct
+number cards with the same sum $r$ and store one decision per sum.
+Weighting each hand by the number of ways to select its physical cards,
+$w(H)=\prod_{v\in H}w_v$, gives a positive mean gain through $r=31$
+($+0.436$ points), suggesting a cutoff of 32.
+
+In a shuffled deck, the probability that the first $k$ cards form
+hand $H$ in any order is $w(H)/\binom{94}{k}$. The denominator matters
+when comparing hands of different sizes. At a sum of 31, six-card hands
+receive 52.3\% of the weight under physical-set weighting but only
+0.97\% under random-prefix weighting (Fig.~\ref{fig:weights}). These
+hands are one new number away from the 15-point bonus. Weighting by
+prefix probability reduces the mean gain at 31 to $-4.700$ points and
+lowers the first sum with negative mean gain from 32 to 24.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{weights.pdf}
+\caption{One-step gain averaged by number sum under physical-set weights vs.\ true random-prefix weights (neither curve models prior voluntary stops).}
+\label{fig:weights}
+\end{figure}
+
+\section{Multiplayer Cutoffs}
+We first restrict all players to number-only +SC cutoffs from 15 to
+40. We report the three- to eight-player range separately to show what
+changes when we include larger tables.
+
+\subsection{Final Score, Reaching 200, and Winning}
+Reaching 200 can still leave a player behind another who finishes the
+same round with more points. Fig.~\ref{fig:objectives} compares three
+objectives for a player who uses one cutoff at every table.
+Across sizes 3--18, cutoff 23 produces the highest observed mean
+final score (145.26 points). Cutoff 26 most often reaches 200
+(19.506\%), just ahead of 27 (19.503\%). The highest observed win
+rates are nearly identical: 15.273\% for 28 and 15.272\% for 27.
+The difference for 28 minus 27 is 0.001 percentage points (pp)
+after rounding (95\% CI: $[-0.007,0.008]$ pp).
+
+At tables of three to eight players, the observed leaders for the
+three objectives are 23, 25, and 26, respectively. Raising the cutoff
+from 25 to 26 reduces the chance of reaching 200 from 29.80\% to
+29.78\%, but also reduces the chance of reaching 200 and losing from
+5.37\% to 5.20\%. The net gain in win rate is 0.159 pp
+($[0.145,0.173]$ pp). Cutoff 26 also beats 27 by 0.032 pp
+($[0.017,0.047]$ pp), about three additional wins per 10,000 games.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{expanded/results/objectives.pdf}
+\caption{Final score, probability of reaching 200, and win rate by
+cutoff. Each size in the indicated range receives equal weight.
+Dots mark observed maxima.}
+\label{fig:objectives}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{expanded/results/by_size.pdf}
+\caption{Number-only +SC win rates relative to the highest observed
+rate at each table size (dots). Yellow marks cutoffs close to that
+rate. Differences above two percentage points (pp) share one color.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Adjusting the Cutoff by Table Size}
+How much more risk should a player take at a larger table? The
+observed win-rate leader rises from 25 at three players to 29 at
+11, then stays at 29 through 17 players (Fig.~\ref{fig:heatmap}).
+At 18 players, 30 leads 29 by just 0.004 pp (Table~\ref{tab:matrix}).
+This pattern suggests a limit to the benefit of raising the cutoff.
+
+Let $N$ count everyone seated at the start of the game, including
+the player making the decision. A rule $c(N)$ uses a fixed cutoff
+throughout that game. We therefore read its win and bust rates
+directly from the row for cutoff $c(N)$ at each size and average
+the 16 rates equally. This evaluates one player facing the original
+opponent mix. A table where everyone adopts the rule would be a
+different experiment.
+
+We fit two rules on the first half of the number-only sweep.
+Regressing the 16 win-maximizing cutoffs on $N$ by ordinary least
+squares gives $25.097+0.276N$, rounded to the nearest integer for
+play. To optimize wins directly, we also compared rules of the form
+$\min(m,a+\lfloor N/d\rfloor)$ for integers $a=20,\ldots,28$,
+$d=1,\ldots,6$, and $m=25,\ldots,40$. The highest mean win rate
+in this search gives the following rule:
+\begin{equation}
+c(N)=\min(29,\,24+\lfloor N/2\rfloor).
+\end{equation}
+It agrees with the individually selected cutoffs at 14 of 16 sizes,
+differing by one point at 10 and 18 players. We devised these
+comparisons after inspecting the overall pattern, so the second-half
+results are exploratory.
+
+On the second half, the capped rule wins 15.412\% of games, gaining
+0.143 pp over the selected fixed cutoff of 27 (95\% CI:
+$[0.133,0.153]$ pp). Selecting each size separately adds only
+0.001 pp over the capped rule ($[-0.002,0.005]$ pp).
+Table~\ref{tab:offsets} also includes a two-range rule: 26 for
+three to eight players and 29 for nine to 18.
+
+\begin{table}[t]
+\centering
+\caption{Number-Only +SC Rules, Second Half of the Sweep. Busts per
+Player-Round and Wins per Game Are Averaged Equally Across Sizes
+3--18. Win Gaps Are Relative to 27 (pp, 95\% Margin).}
+\label{tab:offsets}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rule & Bust (\%) & Win (\%) & Win gap (pp) \\
+\midrule
+\csname @@input\endcsname expanded/results/rules_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the Extra Risk Buys}
+At 18 players, raising the cutoff from 27 to 29 increases the
+second-half win rate from 6.90\% to 7.14\% and the bust rate from
+38.51\% to 42.47\% (Fig.~\ref{fig:risk}). Raising it all the way
+to 40, as $22+N$ prescribes, increases busts to 59.53\% and reduces
+wins to 5.60\%. Bust rates include all player-rounds, even those
+without a draw.
+
+The gentler rule $24+\lfloor N/3\rfloor$ trades a small loss in wins
+for fewer busts. Across sizes it wins 0.062 pp less often than the
+capped rule ($[0.053,0.072]$ pp) and busts 1.52 pp less often.
+For example, at eight players it stops at 26, two points earlier.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{expanded/results/risk.pdf}
+\caption{Adjusting the cutoff for table size. Top: win-rate change
+relative to a fixed 27 at the same size. Bottom: percentage of
+player-rounds ending in a bust. Both panels use the second half of
+the number-only +SC sweep.}
+\label{fig:risk}
+\end{figure}
+
+\subsection{Score Basis and Second Chance}
+To compare the four families under common conditions, we now let
+opponents use all four as well. Fig.~\ref{fig:families} shows the
+win rates across the cutoff range. Table~\ref{tab:families} gives
+each family its own fixed cutoff, selected on the first half of this
+sweep. The different opponent distribution limits direct comparisons
+with the number-only sweep.
+
+On held-out games, number-only 27~+SC beats full-score 29~+SC by
+1.045 pp ($[1.021,1.069]$ pp). Continuing while protected matters
+even more. The selected +SC rules beat their separately tuned plain
+counterparts by 3.498 pp for number-only cutoffs and 3.745 pp for
+full-score cutoffs. The advantage of ignoring modifiers depends on
+the cutoff: at 35, for example, the full-score +SC rule wins more
+often than the number-only +SC rule.
+
+Applying the same capped rule without refitting it to this field
+gives an 18.188\% win rate, 0.100 pp above 27. Its lead over
+$24+\lfloor N/3\rfloor$ shrinks to 0.005 pp ($[-0.017,0.026]$ pp).
+The gentler rule still busts less often (38.42\% versus 39.94\%).
+
+\subsection{Single-Deck Limits}
+The early-ending conventions affected 20,326 games in the number-only
+sweep and 3,320 in the four-family sweep. We observed no cases below
+16 players. At 18 players the corresponding fractions were 0.137\%
+and 0.025\%. Across both sweeps, 10,986 rounds ran out of cards,
+12,578 had only unassignable SC cards at a refill, and 281 reached
+the draw limit. Excluding affected games changed no policy's win rate
+at any size by as much as 0.002 pp. This check describes the influence
+of those games; it does not predict play with a second deck.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{expanded/results/families.pdf}
+\caption{Win rates against the uniform mix of four families, averaged
+equally over table sizes 3--18. Solid curves use the +SC override.}
+\label{fig:families}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Held-Out Win Rates Across Sizes 3--18. Gaps Are Relative to
+the Selected Number-Only +SC Rule (pp, 95\% Margin).}
+\label{tab:families}
+\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Family & Cutoff & Win (\%) & Gap (pp) \\
+\midrule
+\csname @@input\endcsname expanded/results/families_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Mixed Policies and Matchups}
+\subsection{Matched Mixed-Policy Pool}
+Number-only 26~+SC wins 16.62\% of games against the nine-policy pool,
+the highest rate among the four candidates (Table~\ref{tab:paired}).
+It leads number-only 25~+SC by 0.255 pp (paired 95\% CI:
+$[0.215,0.295]$ pp), full-score 27~+SC by 1.313 pp
+($[1.255,1.370]$ pp), and one-step gain by 0.600 pp
+($[0.542,0.658]$ pp). One-step gain earns 1.84 more points per game
+than number-only 26~+SC but loses more often after reaching 200.
+The advantage of 26 over 25 averages 0.137 pp at sizes 3--8 and
+0.325 pp at sizes 9--18.
+The deck conventions affected five games at 17 players and 185 at
+18 players, spanning 79 matched lineups.
+
+\begin{table}[t]
+\centering
+\caption{Mixed Pool (1.6 Million Matched Lineups). Rates in Percent.
+Loss Counts Games Lost Despite Reaching 200 per Appearance.
+Cond.\ Is the Win Rate Among Those Reaching 200.}
+\label{tab:paired}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Players & Policy & Points & Reach & Win & Loss & Cond. \\
+\midrule
+\csname @@input\endcsname expanded/results/controls_paired_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Controlled Three-Player Matchups}
+When both opponents always draw, the four candidates win 75.0--76.1\%
+of games. Against two full-score 26 plain players, their win rates fall
+to 39.7--41.4\% (Table~\ref{tab:matchups}). Against two one-step gain
+players, both number-only candidates win about 33.7\%, close to the
+equal-share benchmark of one third. Full-score 27~+SC trails its
+opponents by 1.64 pp on average.
+
+\begin{table}[t]
+\centering
+\caption{Controlled Three-Player Matchups (99,999 Games per Row).
+The Gap Is the Focal Win Rate Minus the Mean Opponent Win Rate.}
+\label{tab:matchups}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Focal & Opponent & Win (\%) & Opp.\ (\%) & Gap $\pm$ 95\% margin \\
+\midrule
+\csname @@input\endcsname expanded/results/controls_matchups_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Practical Recommendations and Limits}
+For a simple stopping rule, add only the number cards and keep drawing
+while holding Second Chance. Use 25 to earn points in the simplified
+solo model. Against the number-only +SC field, use 25 at three
+players, 26 at four or five, 27 at six or seven, 28 at eight or nine,
+and 29 from ten through 18. Against the nine-policy pool, 26 performed
+best among the four candidates. That experiment did not test the
+size-dependent rules.
+The +SC override is safe
+in the solo model after reaching the cutoff. In multiplayer play, a
+forced sequence may require further draws after protection is spent.
+
+\subsection{Banked Scores and Future Work}
+Banked totals can change a stopping decision. Suppose you are the last
+active player. You have banked 151 points and hold $\{8,9,10,11,12\}$
+(50 points, no protection). The leading opponent has finished the round
+with 202 points in total. Stopping at 201 guarantees a loss.
+In the hand-aware approximation, 33
+of the 89 cards outside your hand would put you ahead immediately: 27
+number cards of ranks 2--7 and six modifiers. Drawing a 1 would tie.
+The estimated immediate gain is $(140+30+50-45\cdot50)/89\approx-22.81$
+points. Despite this negative expectation, drawing is the only way to
+stay in contention. The fraction $33/89$ measures only the chance of
+taking the lead on the next draw under this approximation. It ignores
+other visible cards and assigns zero immediate gain to Freeze and Flip Three.
+
+The same 70-point deficit has different implications at 0--70 and
+120--190. In the first case there is time to recover across rounds.
+In the second, the leader can end the game by banking ten more points
+if nobody catches up. Even a total above 200 can be insufficient.
+A player deciding whether to bank 205 must distinguish an opponent
+who has secured 202 from one who can still draw past 205. A separate
+study could compare policies that use the deficit, distance to 200,
+secured totals above 200, and the hands of opponents still active.
+
+\appendix[Results by Table Size and Reproducibility]
+The \href{https://github.com/chrisb09/flip7}
+{project repository} contains the code, data, hashes, and rebuild
+instructions in the \texttt{paper/} directory. All multiplayer
+experiments use the same C++17 engine. Base seeds are 20261227001
+(number-only), 20261237001 (four families), and 20261227 (matched
+tables and matchups). The supplied data cover cutoffs 15--40.
+
+\begin{table}[!t]
+\centering
+\caption{Number-Only +SC Sweep. Best Is the Full-Sample Win Leader.
+The Capped Rule's Second-Half Rates (\%) and Changes From 27 (pp)
+Show Wins per Game and Busts per Player-Round. Affected Counts
+Games With Early Endings Across All Cutoffs in the Full Sample.}
+\label{tab:matrix}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$N$ & Best & Capped & Win & $\Delta$Win & Bust & $\Delta$Bust & Affected \\
+\midrule
+\csname @@input\endcsname expanded/results/matrix_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgment}
+We used AI tools and large language models during experimentation
+and manuscript preparation. These included Gemini CLI (likely with
+Gemini~3.5 Flash), Claude Opus~4.6, and Claude Sonnet~4.6. We also
+used OpenCode~v2 with Astra, Kimi K3.2 Flash, and DeepSeek V4.1
+(1017 and 1214), and Antigravity with Helium and Hydrogen.
+
+\raggedbottom
+\input{references}
+
+\end{document}

@@ -1,0 +1,770 @@
+{
+  "pool_100k": {
+    "games": 100000,
+    "total_rounds": 884361,
+    "elapsed": 47.87229132652283,
+    "rows": [
+      {
+        "strategy": "Objective_Gain_Strategy",
+        "games_played": 36653,
+        "wins": 10531,
+        "win_rate": 28.731618148582655,
+        "avg_score": 162.86287616293345
+      },
+      {
+        "strategy": "Draw_Till_Thirty_Or_Second_Chance_Strategy",
+        "games_played": 36552,
+        "wins": 10145,
+        "win_rate": 27.754979207704093,
+        "avg_score": 157.6365725541694
+      },
+      {
+        "strategy": "GLM_Multiplayer_Strategy",
+        "games_played": 36632,
+        "wins": 10067,
+        "win_rate": 27.48143699497707,
+        "avg_score": 156.27522384800176
+      },
+      {
+        "strategy": "Claude_Second_Chance_Strategy",
+        "games_played": 36495,
+        "wins": 10002,
+        "win_rate": 27.40649404027949,
+        "avg_score": 161.1689546513221
+      },
+      {
+        "strategy": "Gemini_Second_Chance_Strategy",
+        "games_played": 36465,
+        "wins": 8549,
+        "win_rate": 23.444398738516387,
+        "avg_score": 159.50204305498423
+      },
+      {
+        "strategy": "Draw_Till_Thirty_Strategy",
+        "games_played": 36843,
+        "wins": 8295,
+        "win_rate": 22.51445322042179,
+        "avg_score": 152.11036017696713
+      },
+      {
+        "strategy": "Draw_Based_On_Card_Sum_Based_Benefit",
+        "games_played": 36625,
+        "wins": 8033,
+        "win_rate": 21.93310580204778,
+        "avg_score": 149.31251877133107
+      },
+      {
+        "strategy": "Claude_Multiplayer_Strategy",
+        "games_played": 36792,
+        "wins": 7775,
+        "win_rate": 21.1323113720374,
+        "avg_score": 154.8304522722331
+      },
+      {
+        "strategy": "Claude_Strategy",
+        "games_played": 36193,
+        "wins": 7540,
+        "win_rate": 20.83275771558036,
+        "avg_score": 154.60417760340397
+      },
+      {
+        "strategy": "Gemini_Strategy",
+        "games_played": 36513,
+        "wins": 5949,
+        "win_rate": 16.29282721222578,
+        "avg_score": 152.85128584339824
+      },
+      {
+        "strategy": "Random_Based_On_Regression",
+        "games_played": 36926,
+        "wins": 4292,
+        "win_rate": 11.623246492985972,
+        "avg_score": 128.89958294968315
+      },
+      {
+        "strategy": "Improved_Random_Strategy",
+        "games_played": 36777,
+        "wins": 3672,
+        "win_rate": 9.98450118280447,
+        "avg_score": 130.40313239252794
+      },
+      {
+        "strategy": "Always_Draw_Strategy",
+        "games_played": 36415,
+        "wins": 2851,
+        "win_rate": 7.829191267334889,
+        "avg_score": 74.31945626802143
+      },
+      {
+        "strategy": "Draw_N_Cards_Strategy",
+        "games_played": 37033,
+        "wins": 2836,
+        "win_rate": 7.658034725785111,
+        "avg_score": 133.58323657278643
+      },
+      {
+        "strategy": "Coin_Flip_Strategy",
+        "games_played": 36698,
+        "wins": 38,
+        "win_rate": 0.103547877268516,
+        "avg_score": 51.96231402256254
+      }
+    ]
+  },
+  "solo": {
+    "rounds": 200000,
+    "elapsed": 43.48076772689819,
+    "rows": [
+      {
+        "variant": "stop@24 (draw<=23) noSC",
+        "avg_score": 20.4159,
+        "se": 0.02917738483740447,
+        "valid_pct": 72.043,
+        "avg_cards": 3.10981,
+        "flip7_pct": 0.0095
+      },
+      {
+        "variant": "stop@25 (draw<=24) noSC",
+        "avg_score": 20.608295,
+        "se": 0.03063129626648006,
+        "valid_pct": 70.3725,
+        "avg_cards": 3.19083,
+        "flip7_pct": 0.0125
+      },
+      {
+        "variant": "stop@26 (draw<=25) noSC",
+        "avg_score": 20.667975,
+        "se": 0.03205153462779708,
+        "valid_pct": 68.475,
+        "avg_cards": 3.266785,
+        "flip7_pct": 0.0175
+      },
+      {
+        "variant": "stop@27 (draw<=26) noSC",
+        "avg_score": 20.67281,
+        "se": 0.03355959450767396,
+        "valid_pct": 66.385,
+        "avg_cards": 3.34922,
+        "flip7_pct": 0.023
+      },
+      {
+        "variant": "stop@28 (draw<=27) noSC",
+        "avg_score": 20.6513,
+        "se": 0.03510566751323781,
+        "valid_pct": 64.212,
+        "avg_cards": 3.433215,
+        "flip7_pct": 0.0345
+      },
+      {
+        "variant": "stop@29 (draw<=28) noSC",
+        "avg_score": 20.54878,
+        "se": 0.0366686099076308,
+        "valid_pct": 61.9155,
+        "avg_cards": 3.514615,
+        "flip7_pct": 0.0645
+      },
+      {
+        "variant": "stop@30 (draw<=29) noSC",
+        "avg_score": 20.42304,
+        "se": 0.03811527824628858,
+        "valid_pct": 59.704,
+        "avg_cards": 3.594905,
+        "flip7_pct": 0.094
+      },
+      {
+        "variant": "stop@31 (draw<=30) noSC",
+        "avg_score": 20.238315,
+        "se": 0.039671651778113236,
+        "valid_pct": 57.287,
+        "avg_cards": 3.680755,
+        "flip7_pct": 0.127
+      },
+      {
+        "variant": "stop@32 (draw<=31) noSC",
+        "avg_score": 19.92293,
+        "se": 0.04100362180436625,
+        "valid_pct": 54.8265,
+        "avg_cards": 3.754165,
+        "flip7_pct": 0.1555
+      },
+      {
+        "variant": "stop@24 (draw<=23) +SC",
+        "avg_score": 21.66651,
+        "se": 0.03411464380730803,
+        "valid_pct": 72.0055,
+        "avg_cards": 3.223225,
+        "flip7_pct": 1.1415
+      },
+      {
+        "variant": "stop@25 (draw<=24) +SC",
+        "avg_score": 21.84623,
+        "se": 0.03552144667571269,
+        "valid_pct": 70.3835,
+        "avg_cards": 3.300675,
+        "flip7_pct": 1.1485
+      },
+      {
+        "variant": "stop@26 (draw<=25) +SC",
+        "avg_score": 21.854565,
+        "se": 0.03666065695406828,
+        "valid_pct": 68.49,
+        "avg_cards": 3.37475,
+        "flip7_pct": 1.1395
+      },
+      {
+        "variant": "stop@27 (draw<=26) +SC",
+        "avg_score": 21.84846,
+        "se": 0.0380904945904093,
+        "valid_pct": 66.3515,
+        "avg_cards": 3.45264,
+        "flip7_pct": 1.2045
+      },
+      {
+        "variant": "stop@28 (draw<=27) +SC",
+        "avg_score": 21.6981,
+        "se": 0.03947599754217745,
+        "valid_pct": 63.9875,
+        "avg_cards": 3.52908,
+        "flip7_pct": 1.263
+      },
+      {
+        "variant": "stop@29 (draw<=28) +SC",
+        "avg_score": 21.70694,
+        "se": 0.04094676091196958,
+        "valid_pct": 62.0125,
+        "avg_cards": 3.60743,
+        "flip7_pct": 1.37
+      },
+      {
+        "variant": "stop@30 (draw<=29) +SC",
+        "avg_score": 21.456995,
+        "se": 0.04228569501438844,
+        "valid_pct": 59.5995,
+        "avg_cards": 3.686195,
+        "flip7_pct": 1.3545
+      },
+      {
+        "variant": "stop@31 (draw<=30) +SC",
+        "avg_score": 21.244185,
+        "se": 0.0436005452193992,
+        "valid_pct": 57.235,
+        "avg_cards": 3.76339,
+        "flip7_pct": 1.455
+      },
+      {
+        "variant": "stop@32 (draw<=31) +SC",
+        "avg_score": 21.013545,
+        "se": 0.04495643177193753,
+        "valid_pct": 55.0095,
+        "avg_cards": 3.83802,
+        "flip7_pct": 1.592
+      },
+      {
+        "variant": "Objective_Gain_Strategy",
+        "avg_score": 22.233275,
+        "se": 0.03775780434389526,
+        "valid_pct": 70.1025,
+        "avg_cards": 3.33324,
+        "flip7_pct": 1.3685
+      },
+      {
+        "variant": "GLM_Multiplayer_Strategy",
+        "avg_score": 21.3141,
+        "se": 0.043725079827828785,
+        "valid_pct": 57.3405,
+        "avg_cards": 3.761445,
+        "flip7_pct": 1.5255
+      },
+      {
+        "variant": "Claude_Multiplayer_Strategy",
+        "avg_score": 20.647055,
+        "se": 0.0320119098795257,
+        "valid_pct": 68.4645,
+        "avg_cards": 3.26328,
+        "flip7_pct": 0.011
+      },
+      {
+        "variant": "Gemini_Second_Chance_Strategy",
+        "avg_score": 21.3997,
+        "se": 0.030767827345296907,
+        "valid_pct": 77.4,
+        "avg_cards": 3.003735,
+        "flip7_pct": 1.0335
+      },
+      {
+        "variant": "Gemini_Strategy",
+        "avg_score": 20.111725,
+        "se": 0.025314179082519643,
+        "valid_pct": 77.531,
+        "avg_cards": 2.87624,
+        "flip7_pct": 0.0025
+      },
+      {
+        "variant": "Draw_Based_On_Card_Sum_Based_Benefit",
+        "avg_score": 20.0056,
+        "se": 0.04100692067444226,
+        "valid_pct": 55.0375,
+        "avg_cards": 3.752125,
+        "flip7_pct": 0.184
+      },
+      {
+        "variant": "Improved_Random_Strategy",
+        "avg_score": 16.809275,
+        "se": 0.03345261118166824,
+        "valid_pct": 69.9315,
+        "avg_cards": 2.9194,
+        "flip7_pct": 0.503
+      },
+      {
+        "variant": "Random_Based_On_Regression",
+        "avg_score": 16.769405,
+        "se": 0.03833314303223616,
+        "valid_pct": 61.225,
+        "avg_cards": 3.28161,
+        "flip7_pct": 1.1835
+      },
+      {
+        "variant": "Draw_N_Cards_Strategy",
+        "avg_score": 18.72394,
+        "se": 0.0326529907417682,
+        "valid_pct": 67.4945,
+        "avg_cards": 3.143145,
+        "flip7_pct": 0.0
+      },
+      {
+        "variant": "Always_Draw_Strategy",
+        "avg_score": 8.66644,
+        "se": 0.05495184199489586,
+        "valid_pct": 11.6715,
+        "avg_cards": 4.85216,
+        "flip7_pct": 11.6715
+      },
+      {
+        "variant": "Coin_Flip_Strategy",
+        "avg_score": 11.28778,
+        "se": 0.021049184387001794,
+        "valid_pct": 90.425,
+        "avg_cards": 1.59647,
+        "flip7_pct": 0.0815
+      }
+    ]
+  },
+  "mp_sweep": {
+    "games": 20000,
+    "elapsed": 203.2832510471344,
+    "rows": [
+      {
+        "variant": "stop@24 (draw<=23) noSC",
+        "win_rate": 36.364999999999995,
+        "se": 0.34015340473086547,
+        "avg_score": 178.65305,
+        "avg_rounds": 8.7316
+      },
+      {
+        "variant": "stop@25 (draw<=24) noSC",
+        "win_rate": 37.945,
+        "se": 0.34312366393182503,
+        "avg_score": 178.34715,
+        "avg_rounds": 8.67265
+      },
+      {
+        "variant": "stop@26 (draw<=25) noSC",
+        "win_rate": 39.53,
+        "se": 0.34571513562469314,
+        "avg_score": 178.99695,
+        "avg_rounds": 8.66155
+      },
+      {
+        "variant": "stop@27 (draw<=26) noSC",
+        "win_rate": 38.785,
+        "se": 0.3445449009200397,
+        "avg_score": 178.6199,
+        "avg_rounds": 8.67395
+      },
+      {
+        "variant": "stop@28 (draw<=27) noSC",
+        "win_rate": 38.525,
+        "se": 0.34411657726706507,
+        "avg_score": 178.6646,
+        "avg_rounds": 8.6742
+      },
+      {
+        "variant": "stop@29 (draw<=28) noSC",
+        "win_rate": 38.714999999999996,
+        "se": 0.34443060077466986,
+        "avg_score": 177.24915,
+        "avg_rounds": 8.64715
+      },
+      {
+        "variant": "stop@30 (draw<=29) noSC",
+        "win_rate": 39.695,
+        "se": 0.3459629297338084,
+        "avg_score": 176.0158,
+        "avg_rounds": 8.61435
+      },
+      {
+        "variant": "stop@31 (draw<=30) noSC",
+        "win_rate": 40.615,
+        "se": 0.3472694756957484,
+        "avg_score": 174.60425,
+        "avg_rounds": 8.59645
+      },
+      {
+        "variant": "stop@32 (draw<=31) noSC",
+        "win_rate": 38.515,
+        "se": 0.3440998964690341,
+        "avg_score": 173.30425,
+        "avg_rounds": 8.6865
+      },
+      {
+        "variant": "stop@24 (draw<=23) +SC",
+        "win_rate": 44.565,
+        "se": 0.3514584452677158,
+        "avg_score": 184.239,
+        "avg_rounds": 8.501
+      },
+      {
+        "variant": "stop@25 (draw<=24) +SC",
+        "win_rate": 46.45,
+        "se": 0.35266113338444316,
+        "avg_score": 184.65885,
+        "avg_rounds": 8.47085
+      },
+      {
+        "variant": "stop@26 (draw<=25) +SC",
+        "win_rate": 46.894999999999996,
+        "se": 0.3528710086561377,
+        "avg_score": 185.03545,
+        "avg_rounds": 8.4422
+      },
+      {
+        "variant": "stop@27 (draw<=26) +SC",
+        "win_rate": 46.77,
+        "se": 0.35281490189616427,
+        "avg_score": 184.7736,
+        "avg_rounds": 8.4593
+      },
+      {
+        "variant": "stop@28 (draw<=27) +SC",
+        "win_rate": 46.089999999999996,
+        "se": 0.3524707009100189,
+        "avg_score": 184.2448,
+        "avg_rounds": 8.46545
+      },
+      {
+        "variant": "stop@29 (draw<=28) +SC",
+        "win_rate": 46.57,
+        "se": 0.35272050549975115,
+        "avg_score": 183.24555,
+        "avg_rounds": 8.4566
+      },
+      {
+        "variant": "stop@30 (draw<=29) +SC",
+        "win_rate": 46.715,
+        "se": 0.35278951054417707,
+        "avg_score": 181.38035,
+        "avg_rounds": 8.4361
+      },
+      {
+        "variant": "stop@31 (draw<=30) +SC",
+        "win_rate": 45.300000000000004,
+        "se": 0.35198792592928524,
+        "avg_score": 179.60485,
+        "avg_rounds": 8.4657
+      },
+      {
+        "variant": "stop@32 (draw<=31) +SC",
+        "win_rate": 44.885000000000005,
+        "se": 0.3516985054702394,
+        "avg_score": 179.4242,
+        "avg_rounds": 8.5253
+      },
+      {
+        "variant": "Objective_Gain_Strategy",
+        "win_rate": 48.9,
+        "se": 0.3534678203174937,
+        "avg_score": 186.4823,
+        "avg_rounds": 8.3969
+      },
+      {
+        "variant": "GLM_Multiplayer_Strategy",
+        "win_rate": 46.025,
+        "se": 0.3524343467229038,
+        "avg_score": 180.22035,
+        "avg_rounds": 8.46625
+      },
+      {
+        "variant": "Claude_Multiplayer_Strategy",
+        "win_rate": 38.99,
+        "se": 0.34487533254786434,
+        "avg_score": 178.43645,
+        "avg_rounds": 8.6465
+      },
+      {
+        "variant": "Gemini_Second_Chance_Strategy",
+        "win_rate": 42.285000000000004,
+        "se": 0.34931925047154216,
+        "avg_score": 183.50345,
+        "avg_rounds": 8.58015
+      },
+      {
+        "variant": "Gemini_Strategy",
+        "win_rate": 33.095,
+        "se": 0.33273269864863,
+        "avg_score": 177.1042,
+        "avg_rounds": 8.79965
+      },
+      {
+        "variant": "Draw_Based_On_Card_Sum_Based_Benefit",
+        "win_rate": 39.275,
+        "se": 0.3453240778602037,
+        "avg_score": 173.72425,
+        "avg_rounds": 8.6789
+      },
+      {
+        "variant": "Improved_Random_Strategy",
+        "win_rate": 20.165,
+        "se": 0.28371400873062297,
+        "avg_score": 153.6396,
+        "avg_rounds": 9.12215
+      },
+      {
+        "variant": "Random_Based_On_Regression",
+        "win_rate": 22.770000000000003,
+        "se": 0.29652378488074105,
+        "avg_score": 152.29895,
+        "avg_rounds": 9.1011
+      },
+      {
+        "variant": "Draw_N_Cards_Strategy",
+        "win_rate": 15.625,
+        "se": 0.2567449488305466,
+        "avg_score": 158.03605,
+        "avg_rounds": 9.1244
+      },
+      {
+        "variant": "Always_Draw_Strategy",
+        "win_rate": 14.57,
+        "se": 0.249470950212645,
+        "avg_score": 89.29355,
+        "avg_rounds": 10.27905
+      },
+      {
+        "variant": "Coin_Flip_Strategy",
+        "win_rate": 0.105,
+        "se": 0.022900846054240007,
+        "avg_score": 52.4673,
+        "avg_rounds": 9.29405
+      }
+    ]
+  },
+  "mp_random_seat": {
+    "games": 20000,
+    "elapsed": 221.34898138046265,
+    "rows": [
+      {
+        "variant": "stop@24 (draw<=23) noSC",
+        "win_rate": 20.785,
+        "se": 0.28692192099942454,
+        "avg_score": 156.55725,
+        "avg_rounds": 8.8065
+      },
+      {
+        "variant": "stop@25 (draw<=24) noSC",
+        "win_rate": 22.645,
+        "se": 0.2959479662879946,
+        "avg_score": 157.2128,
+        "avg_rounds": 8.7686
+      },
+      {
+        "variant": "stop@26 (draw<=25) noSC",
+        "win_rate": 23.665,
+        "se": 0.3005384979499299,
+        "avg_score": 157.34065,
+        "avg_rounds": 8.76075
+      },
+      {
+        "variant": "stop@27 (draw<=26) noSC",
+        "win_rate": 24.01,
+        "se": 0.30203641336766,
+        "avg_score": 158.24735,
+        "avg_rounds": 8.8003
+      },
+      {
+        "variant": "stop@28 (draw<=27) noSC",
+        "win_rate": 24.775,
+        "se": 0.30526213120857293,
+        "avg_score": 157.8207,
+        "avg_rounds": 8.76575
+      },
+      {
+        "variant": "stop@29 (draw<=28) noSC",
+        "win_rate": 24.72,
+        "se": 0.3050345554195459,
+        "avg_score": 155.9632,
+        "avg_rounds": 8.7601
+      },
+      {
+        "variant": "stop@30 (draw<=29) noSC",
+        "win_rate": 24.905,
+        "se": 0.3057973982067212,
+        "avg_score": 154.69215,
+        "avg_rounds": 8.71975
+      },
+      {
+        "variant": "stop@31 (draw<=30) noSC",
+        "win_rate": 24.805,
+        "se": 0.30538598322450883,
+        "avg_score": 152.97955,
+        "avg_rounds": 8.7031
+      },
+      {
+        "variant": "stop@32 (draw<=31) noSC",
+        "win_rate": 24.43,
+        "se": 0.3038235589943611,
+        "avg_score": 152.3024,
+        "avg_rounds": 8.7474
+      },
+      {
+        "variant": "stop@24 (draw<=23) +SC",
+        "win_rate": 28.65,
+        "se": 0.3197012277111241,
+        "avg_score": 163.95205,
+        "avg_rounds": 8.64315
+      },
+      {
+        "variant": "stop@25 (draw<=24) +SC",
+        "win_rate": 29.549999999999997,
+        "se": 0.32262962511214,
+        "avg_score": 163.34065,
+        "avg_rounds": 8.62785
+      },
+      {
+        "variant": "stop@26 (draw<=25) +SC",
+        "win_rate": 29.325000000000003,
+        "se": 0.32191181828258497,
+        "avg_score": 163.2435,
+        "avg_rounds": 8.59805
+      },
+      {
+        "variant": "stop@27 (draw<=26) +SC",
+        "win_rate": 29.67,
+        "se": 0.32300859895674605,
+        "avg_score": 163.5866,
+        "avg_rounds": 8.6053
+      },
+      {
+        "variant": "stop@28 (draw<=27) +SC",
+        "win_rate": 29.865000000000002,
+        "se": 0.3236187398004015,
+        "avg_score": 163.5826,
+        "avg_rounds": 8.6338
+      },
+      {
+        "variant": "stop@29 (draw<=28) +SC",
+        "win_rate": 30.59,
+        "se": 0.32582601952575857,
+        "avg_score": 162.2879,
+        "avg_rounds": 8.59845
+      },
+      {
+        "variant": "stop@30 (draw<=29) +SC",
+        "win_rate": 29.965000000000003,
+        "se": 0.32392891002502383,
+        "avg_score": 160.84395,
+        "avg_rounds": 8.59545
+      },
+      {
+        "variant": "stop@31 (draw<=30) +SC",
+        "win_rate": 29.865000000000002,
+        "se": 0.3236187398004015,
+        "avg_score": 158.6125,
+        "avg_rounds": 8.58885
+      },
+      {
+        "variant": "stop@32 (draw<=31) +SC",
+        "win_rate": 28.610000000000003,
+        "se": 0.3195675124289076,
+        "avg_score": 157.48585,
+        "avg_rounds": 8.6392
+      },
+      {
+        "variant": "Objective_Gain_Strategy",
+        "win_rate": 31.255,
+        "se": 0.3277670647731404,
+        "avg_score": 165.3812,
+        "avg_rounds": 8.58045
+      },
+      {
+        "variant": "GLM_Multiplayer_Strategy",
+        "win_rate": 29.67,
+        "se": 0.32300859895674605,
+        "avg_score": 158.5564,
+        "avg_rounds": 8.59545
+      },
+      {
+        "variant": "Claude_Multiplayer_Strategy",
+        "win_rate": 23.49,
+        "se": 0.29976823547534187,
+        "avg_score": 157.6962,
+        "avg_rounds": 8.7735
+      },
+      {
+        "variant": "Gemini_Second_Chance_Strategy",
+        "win_rate": 25.805,
+        "se": 0.3094028098611905,
+        "avg_score": 162.4321,
+        "avg_rounds": 8.7192
+      },
+      {
+        "variant": "Gemini_Strategy",
+        "win_rate": 19.1,
+        "se": 0.27795593175897504,
+        "avg_score": 155.8266,
+        "avg_rounds": 8.8633
+      },
+      {
+        "variant": "Draw_Based_On_Card_Sum_Based_Benefit",
+        "win_rate": 24.4,
+        "se": 0.30369721763625035,
+        "avg_score": 152.48345,
+        "avg_rounds": 8.75275
+      },
+      {
+        "variant": "Improved_Random_Strategy",
+        "win_rate": 11.73,
+        "se": 0.22753099788819986,
+        "avg_score": 132.65275,
+        "avg_rounds": 8.9872
+      },
+      {
+        "variant": "Random_Based_On_Regression",
+        "win_rate": 13.175,
+        "se": 0.23915678696202625,
+        "avg_score": 132.1288,
+        "avg_rounds": 8.9994
+      },
+      {
+        "variant": "Draw_N_Cards_Strategy",
+        "win_rate": 9.825000000000001,
+        "se": 0.21047201417290617,
+        "avg_score": 136.5764,
+        "avg_rounds": 9.0317
+      },
+      {
+        "variant": "Always_Draw_Strategy",
+        "win_rate": 8.545,
+        "se": 0.19767182082937365,
+        "avg_score": 77.0709,
+        "avg_rounds": 9.48655
+      },
+      {
+        "variant": "Coin_Flip_Strategy",
+        "win_rate": 0.105,
+        "se": 0.022900846054240007,
+        "avg_score": 53.516,
+        "avg_rounds": 9.14205
+      }
+    ]
+  }
+}

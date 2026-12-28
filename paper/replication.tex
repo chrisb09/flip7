@@ -1,0 +1,56 @@
+\clearpage
+\section{Data and replication}
+The accompanying archive separates the original estimates from the
+additional analyses. The manuscript can be built from the supplied
+tables and vector figures without rerunning the simulations.
+
+\begin{description}[font=\sffamily\bfseries\color{sea},leftmargin=0pt]
+\item[Original experiments.]
+In \texttt{fixed\_results.json}, the keys
+\texttt{solo}, \texttt{mp\_random\_seat}, \texttt{mp\_sweep} and
+\texttt{pool\_100k} identify solo rounds, random seats, first seats and the
+tournament. The \texttt{noSC} suffix in this file denotes plain decisions,
+not removal of the card. The simulator comes from \texttt{flip7.ipynb};
+its embedded historical output is excluded. \texttt{reproduce.py}
+implements the four sampling designs.
+\item[Additional calculations.]
+\texttt{exact.py} evaluates the analytical model.
+\texttt{lineups.py} reconstructs opponent composition and final scores.
+\texttt{matchups.py} varies opponent policy at a fixed table size.
+\texttt{timing.py} measures execution costs separately from the original runs.
+\item[Hand lengths and modifiers.]
+\texttt{hands.py} evaluates both cutoff definitions and measures physical
+draws in 6.2 million fresh solo rounds. \texttt{sevens.py} independently
+integrates out the modifiers and covers every positive integer number-only
+threshold. \texttt{bonus.py} renders the two analytical figures.
+\item[Table sizes and elimination.]
+\texttt{field.py} records per-game and per-round statistics for 47 policies
+at six table sizes. Its chunk file retains sums, squares and cross-products
+for uncertainty calculations. \texttt{paired.py} compares four policies
+on matched tables. \texttt{sizes.py} builds the displays from both runs.
+\texttt{bracket.py} simulates two-stage elimination independently of the
+original pool experiment.
+\item[Presentation.]
+\texttt{report.py} reads the original aggregates and generates the cutoff
+curves, contrast plot and complete results tables. \texttt{scores.py}
+checks replayed totals and win counts before plotting score distributions.
+The accompanying README lists the execution order.
+\end{description}
+
+\begin{center}
+\captionof{table}{Elapsed wall time for the added experiments, including
+setup where measured. Runs overlapped on the same host; these are
+reproduction costs, not controlled speed comparisons.}
+\rowcolors{2}{mist}{white}\sffamily\small
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule Calculation & Workers & Seconds\\
+\midrule
+Number-only recurrence, all thresholds & 1 & 89.62\\
+Full recurrence with hand metrics, including compilation & 1 & 20.46\\
+Fresh solo runs and validation & 6 & 85.16\\
+Fixed-size sweep including parity checks & 4 & 473.90\\
+Matched multiplayer comparisons & 6 & 48.22\\
+Two-stage elimination bracket (6,000 brackets) & 6 & 38.42\\
+\bottomrule
+\end{tabularx}
+\end{center}

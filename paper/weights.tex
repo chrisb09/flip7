@@ -1,0 +1,37 @@
+\section{Why a score lookup can suggest drawing to 32}
+The hand calculation in the introduction raises a practical question.
+Can we average the one-step gain over hands of the same score and
+store just one decision per score? The answer depends on how we
+sample hands. Consider distinct number cards only, with no modifiers
+or protection yet drawn. Write $k=|H|$, $s=\sum_{v\in H}v$, and
+$d=\sum_{v\in H}\max(v-1,0)$ for the number of duplicate cards left.
+Then the mean change in points from one more card is
+\[
+ G(H)=\frac{650-\sum_{v\in H}v^2+30+s-sd+
+    15\,\mathbf{1}_{\{k=6\}}(79-k-d)}{94-k}.
+\]
+The last term counts the bonus for each remaining safe number when
+six are already held. The $30+s$ accounts for the additive modifiers
+and the multiplier. As in the example, this is a one-draw calculation.
+
+\subsection{Two ways of sampling the same hands}
+There are $w(H)=\prod_{v\in H}\max(1,v)$ physical ways to realize a
+set of number values. The notebook's score lookup uses these counts
+directly as weights. In a shuffled deck, however, the probability of
+seeing exactly this set in the first $k$ cards, in any order, is
+$w(H)/\binom{94}{k}$. At a fixed $k$ the denominator cancels.
+Pooling different sizes without it changes the distribution.
+
+\fullplot{weights}{One-step gain averaged by number-card sum. Each curve
+normalizes its weights within each sum. Circles count physical sets.
+Squares pool $k$-card prefixes with weights $w(H)/\binom{94}{k}$ for
+$k=1,\ldots,6$, regardless of the next card. Neither curve models voluntary stopping.}{fig:weights}
+
+At 31 points, six-card hands receive 52.3\% of the physical-set weight
+but only 0.97\% of the random-prefix weight. They are one safe number
+away from a bonus. The mean gain consequently changes from $+0.436$
+to $-4.700$ points. The two averages first turn negative in the plotted
+range at 32 and 24, respectively. Neither crossing is a recommendation:
+a player may stop before reaching that sum, and real hands can contain
+modifiers and protection. Evaluating a policy requires following how
+its own decisions change the hands it reaches.

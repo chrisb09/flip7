@@ -1,0 +1,44 @@
+\subsection{Questions and working hypotheses}
+The first three hypotheses organize the original analysis. They reconstruct the
+reasoning behind the comparisons after exploration of the data; they
+were not preregistered tests.
+\begin{enumerate}[label=\textcolor{sea}{\textbf{H\arabic*.}}]
+\item \textbf{Protection.} At a fixed cutoff, continuing while protected
+should improve solo points without raising the bust probability. Does the
+benefit persist in games with action cards and competitors?
+\item \textbf{Information.} A rule using card identities should earn more
+points than a score-only rule. Is its advantage large enough to distinguish
+in multiplayer wins, given the extra calculation?
+\item \textbf{Objective.} A cutoff that maximizes expected solo points need
+not maximize the chance of beating the table. If a more aggressive rule
+wins more often, does it also finish with a higher average total?
+\item \textbf{Modifiers.} Ignoring modifiers when choosing to draw should
+extend hands and produce more seven-number finishes. Does that improve
+scores or wins, and does the answer depend on the number of players?
+\end{enumerate}
+
+\subsection{A hand calculation behind the second hypothesis}
+For the first example in the introduction, consider a single draw followed
+by an immediate stop. Each number $v$ contributes $v^2$ points across
+its $v$ physical copies if it is safe. Thus the sum over safe number draws
+is $650-\sum_{v\in H}v^2$, since $\sum_{v=1}^{12}v^2=650$.
+In both hands the additive modifiers contribute 30 in total and
+the multiplier adds 24. A duplicate costs 24. Zero and action cards
+add no immediate points. There is no seven-number bonus on this draw.
+
+\begin{center}
+\captionof{table}{Immediate gain from a 24-point hand, with no protection
+and only the player's cards known. Divide the sum of changes by 91.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Hand & Safe numbers & Modifiers & Duplicates & Sum & Gain per draw\\
+\midrule
+$1,11,12$ & 384 & 54 & $-504$ & $-66$ & $-0.725$\\
+$7,8,9$   & 456 & 54 & $-504$ & $+6$  & $+0.066$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The first hand favors stopping and the second drawing under the
+one-step criterion. The calculation does not price the option of
+drawing again after seeing the next card. This is the distinction
+between a one-step benchmark and a model of the entire round.

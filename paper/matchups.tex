@@ -1,0 +1,73 @@
+\section{Controlled three-player matchups}\label{sec:matchups}
+To isolate the role of opponent policy, we ran a new experiment with
+three players: one candidate against two copies of a single rule.
+Each of the twelve matchups contains 6{,}000
+seeded games in two independent chunks of 3{,}000, run on two worker
+processes, with the focal policy in each seat for exactly 2{,}000 games. The
+run took 58\,s of wall-clock time.
+
+For game $g$, let $F_g=1$ if the focal policy is a winner (including a tie)
+and $C_g$ be the average win indicator of the two opponent copies. The win
+gap is the mean of $F_g-C_g$. We estimate its uncertainty from these
+paired differences, retaining dependence within a game. Pooling the
+three seats includes between-seat variation, so the margins can be
+conservative under exact seat balance.
+
+\begin{center}
+\captionof{table}{F denotes the focal candidate and C the average per opponent.
+The gap is F minus C, with a 95\% margin in percentage points.
+Final scores include losses. All tied leaders receive credit.}
+\label{tab:matchups}
+\rowcolors{3}{mist}{white}
+\sffamily\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{lXrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Wins (\%)} & \multicolumn{2}{c}{Win gap (pp)} & \multicolumn{2}{c}{Final score}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Candidate & Opponents & F & C & Gap & Margin ($\pm$) & F & C\\
+\midrule
+24 +SC & Always draw & 72.2 & 13.9 & $+58.2$ & 1.7 & 190.6 & 91.7 \\
+26 +SC & Always draw & 74.0 & 13.0 & $+61.1$ & 1.7 & 192.2 & 89.8 \\
+29 +SC & Always draw & 73.0 & 13.5 & $+59.4$ & 1.7 & 192.4 & 91.4 \\
+One-step gain & Always draw & 74.2 & 12.9 & $+61.3$ & 1.7 & 193.1 & 89.2 \\
+\midrule
+24 +SC & 26 plain & 39.0 & 30.7 & $+8.3$ & 1.9 & 176.0 & 167.1 \\
+26 +SC & 26 plain & 39.5 & 30.5 & $+9.1$ & 1.9 & 176.1 & 166.4 \\
+29 +SC & 26 plain & 39.9 & 30.3 & $+9.7$ & 1.9 & 174.7 & 165.1 \\
+One-step gain & 26 plain & 41.4 & 29.6 & $+11.8$ & 1.9 & 178.0 & 165.1 \\
+\midrule
+24 +SC & One-step gain & 29.9 & 35.2 & $-5.3$ & 1.7 & 165.2 & 169.9 \\
+26 +SC & One-step gain & 32.2 & 34.1 & $-1.9$ & 1.8 & 165.7 & 168.2 \\
+29 +SC & One-step gain & 31.4 & 34.5 & $-3.1$ & 1.8 & 163.2 & 167.9 \\
+One-step gain & One-step gain & 33.1 & 33.6 & $-0.5$ & 1.8 & 167.2 & 167.5 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{How much does the opponent matter?}
+Against always draw, every focal policy wins most games: the win rates are
+72.2--74.2\% against 12.9--13.9\% per copy, with win
+gaps of +58.2 to +61.3\,pp. Always draw frequently busts; even the most
+conservative candidate has a large advantage.
+
+Against 26 plain, the three cutoffs win 39.0--39.9\% and improve on
+a copy by +8.3 to +9.7\,pp; one-step gain wins 41.4\% with an effect of +11.8\,pp
+$[+9.9,+13.7]$. These contrasts each compare a candidate with its own opponents,
+not two candidates with one another.
+
+Against two one-step players, all three cutoffs trail their opponents.
+For 29 +SC the gap reverses from a lead against 26 plain to a deficit
+of 3.1 pp (95\% CI: 1.4 to 4.9 pp behind). The deficit is smallest at
+26 +SC, whose interval only just excludes zero. When all three players
+use one-step gain, the gap is $-0.5$\,pp $[-2.3,+1.2]$, consistent with zero.
+
+Ties occurred in 212 of 72,000 games (0.29\%), at most 0.53\% in
+one cell; the focal policy shared first in 145 games.
+Seat-specific win rates differ sharply within cells (24 +SC against 26
+plain: 61.0/32.8/23.4\%), so balancing seats is essential. The contrasts average
+over, but do not remove, the simulator's turn-order advantage. The
+design fixes table size and opponent; it does not support a transitive
+ranking across opponents or claims about interleaved play. Intervals are
+pointwise and unadjusted for twelve cells.

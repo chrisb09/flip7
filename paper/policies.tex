@@ -1,0 +1,106 @@
+\section{From the deck to a decision rule}\label{sec:policies}
+\subsection{Cards, score and duplicate risk}\label{sec:deck}
+The deck has 94 cards. There are $v$ copies of each number
+$v=1,\ldots,12$, and one zero. The other 15 cards are the six
+modifiers ($+2,+4,+6,+8,+10,\times2$) and three copies each of
+Second Chance (SC), Freeze and Flip Three. A hand $H$ has distinct
+number values $H_{\rm N}$ until it busts. Write $n(H)=|H_{\rm N}|$.
+If $m$ is 2 with the multiplier and 1 otherwise, and $b$ sums the
+additive modifiers held, the score available to bank is
+\begin{equation}
+ s(H)=m\sum_{v\in H_{\rm N}}v+b.
+\end{equation}
+For example, $12,11,1,+4,\times2$ gives $2(24)+4=52$. Collecting
+seven distinct numbers earns 15 additional points and ends the round
+for everyone. Neither the additive bonuses nor the 15 are doubled.
+An unprotected duplicate ends the player's round with zero. With SC,
+the duplicate and SC are discarded, leaving the score unchanged.
+
+The hand-specific rules approximate the remaining deck by a fresh
+deck minus the cards in $H$. This ignores prior discards and other
+players' cards. Under that approximation, the duplicate probability is
+\begin{equation}
+ q(H)=\frac{\sum_{v\in H_{\rm N}}\max(v-1,0)}{94-|H|}.
+\end{equation}
+The zero counts toward seven but cannot duplicate. Nor can the 1.
+Holding SC eliminates the immediate bust risk, not the chance of
+drawing a duplicate.
+
+\subsection{Two rules a player can follow mentally}\label{sec:cutoffs}
+Each integer cutoff $c=24,\ldots,32$ defines a matched pair of policies:
+\begin{align*}
+ \text{Plain:}\quad &\text{draw if }s(H)<c;\\
+ \text{+SC:}\quad &\text{draw if }s(H)<c\text{ or SC is held}.
+\end{align*}
+At 29 points, 29 plain always stops voluntarily. With 29 +SC and
+protection, a safe 3 raises an unmodified score to 32. The player
+continues while protected. A duplicate then consumes SC, and at the
+next voluntary decision the player banks 32. Both policies automatically
+use protection if they draw a duplicate below the cutoff.
+
+\subsection{The one-step benchmark}\label{sec:one-step}
+For each physical card $a$ in the approximate deck $D_H$, calculate
+the score $R(H,a)$ if the player draws it and immediately banks.
+A duplicate yields zero without protection and $s(H)$ with it.
+Otherwise recompute the score, including any bonus for reaching seven.
+An action has no direct point value. One-step gain
+(\texttt{Objective\_Gain}) draws if
+\begin{equation}
+ G(H)=\frac{1}{|D_H|}\sum_{a\in D_H}[R(H,a)-s(H)]\geq0.
+\end{equation}
+This is the calculation for the two 24-point hands in Table~1.
+It ignores the future value of gaining or consuming protection and the
+consequences of forcing other players to draw. It is not a solution of
+the full stopping problem.
+
+\clearpage
+\section{Alternative strategies and action choices}
+The experiments use programmed rules. Gemini, Claude and GLM identify
+the assistants that suggested particular heuristics; no language model
+chooses moves during a simulation. The original 18 cutoff variants and eleven
+further candidates appear in the same order in Appendices~\ref{app:solo}
+and~\ref{app:multi}. Different labels sometimes implement the same rule.
+
+\subsection{Cheap approximations to hand-specific gain}
+\textbf{Gemini} draws if $s(H)^2+\sum_{v\in H_{\rm N}}v^2<650$.
+The constant is the total point value of all number cards. Squaring
+penalizes hands containing large numbers. For $9,8,7$, the left side
+is $576+194=770$, so Gemini stops even though the one-step gain is
+slightly positive. \textbf{Gemini +SC} overrides a stop while protected.
+
+\textbf{Score lookup} precomputes the weighted mean of $G$ at each
+number-only sum, then uses the actual modified score as its lookup key.
+It draws for a nonnegative entry and stops for missing entries.
+The resulting decisions coincide with 32 plain. The next section
+examines why that threshold is high.
+
+\subsection{Random and fixed-draw baselines}
+\begin{description}[font=\sffamily\bfseries\color{sea},leftmargin=0pt]
+\item[Coin flip.] Draw with probability one half at every voluntary
+decision, even if the hand is empty. Choose action targets randomly.
+\item[Improved random.] Stop with probability $s/78$, clipped at one.
+At 24 points this is 30.8\%; at 39 it is 50\%.
+\item[Regression random.] Stop with probability
+$0.01035317s-0.02079241$, clipped to $[0,1]$. This stored linear
+approximation to duplicate risk gives 22.8\% at 24 points. It does
+not optimize the stopping decision.
+\item[Fixed draw count.] Accept the first three voluntary draw requests
+each round. Forced cards do not count. The automatic first solo card
+is additional, so a surviving solo hand can receive four draws.
+\item[Always draw.] Never stop voluntarily. This maximizes opportunities
+to reach seven at the cost of frequent busts.
+\end{description}
+
+\subsection{Rules intended to respond to the standings}\label{sec:mp-rules}
+Let $S_i$ and $s_i$ be banked and current points, $L=\max_{j\ne i}S_j$,
+$\Delta=L-S_i$, and $B=\max_{j\ne i}(S_j+s_j)$. \textbf{Claude multiplayer}
+draws through $25+0.1\Delta$. \textbf{GLM multiplayer} draws while protected
+or through the following target:
+\[
+ 30+0.1\Delta+0.1\max(0,L-150)+0.05\max(0,B-S_i-s_i).
+\]
+The terms represent deficit, endgame urgency and an opponent's apparent
+lead. In the simulator all $S_i$ seen by policies are zero. Claude therefore
+acts as 26 plain. GLM reduces to 31 +SC in solo play and retains only
+the visible-hand adjustment in multiplayer. For example, with $s_i=31$
+and $B=51$, its target rises to 31, permitting another draw.

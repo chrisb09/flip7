@@ -1,0 +1,103 @@
+\subsection{How to read the uncertainty estimates}
+For each policy we estimate a mean solo score $\bar X$, a mean final
+game score $\bar T$ and a win proportion $\hat p$. A win includes a tie
+for first. One percentage point (pp) is the difference between 29\% and
+30\%. We follow Morris et al.\ \cite{morris} in distinguishing Monte Carlo
+error, which comes from a finite number of runs, from limitations of the model.
+
+The standard errors (SEs) used by the original runners are
+\[
+ \mathrm{SE}(\bar X)=\sqrt{(\overline{X^2}-\bar X^2)/n},
+ \qquad
+ \mathrm{SE}(\hat p)=\sqrt{\hat p(1-\hat p)/n}.
+\]
+Here $n$ counts independent rounds or games. A 95\% confidence interval
+(CI) extends $1.96$ SEs on either side of the estimate. For two independent
+runs we add their squared SEs and take the square root. To average the
+nine protection contrasts, we sum their variances and divide by $9^2$
+before taking the square root. This gives each tested cutoff equal weight.
+The original runs saved means but no second moments for final scores;
+we only estimate their uncertainty where game scores are available.
+
+The intervals are approximate and pointwise. Selecting the best of many
+estimates tends to overstate its performance. We treat comparisons as
+exploratory, particularly those involving a maximum. An interval crossing
+zero is compatible with differences in either direction.
+
+\clearpage
+\input{analysis}
+\clearpage
+\section{Solo rounds: balancing reward and survival}\label{sec:solo}
+In the solo experiment, an unprotected bust contributes zero. The
+mean therefore factors into the probability of avoiding a bust and
+the mean score when the player survives:
+\[
+ \mathbb{E}[X]=\Pr(\text{no bust})\,\mathbb{E}[X\mid\text{no bust}].
+\]
+Raising the +SC cutoff from 24 to 32 increases the second factor from
+30.09 to 38.20 points. Over the same range the first falls from 72.01\%
+to 55.01\%. Their product is largest near the middle of the range.
+
+\fullplot{solo}{Each marker represents 200,000 rounds. Bars show 95\% CIs.
+Panel B omits the plain rule: for a given deck order, both policies survive or bust together.}{fig:solo}
+
+\subsection{What protection changes}
+The two rules act identically until the plain rule would stop with
+protection in hand. From then on the +SC rule can only add points:
+a duplicate consumes the protection and triggers a stop, while a safe
+draw preserves it. At 29 the simulated survival rates were 61.92\% and
+62.01\%, but mean points on surviving rounds rose from 33.19 to 35.00.
+Seven-number finishes rose from 0.065\% to 1.370\% of all rounds.
+Across the nine cutoffs the mean improvement was 1.132 points
+(95\% CI: 1.097 to 1.167).
+
+\subsection{What hand-specific calculation buys}
+The +SC means at 25, 26 and 27 were 21.846, 21.855 and 21.848.
+The spread was less than one hundredth of a point. One-step gain
+scored 22.233, exceeding 26 +SC by 0.379 points (95\% CI: 0.276 to
+0.482). It survived more often (70.10\% versus 68.49\%) while banking
+slightly fewer points when it did survive (31.72 versus 31.91).
+
+\input{basis}
+\input{bonus}
+\clearpage
+\section{Multiplayer: scoring points and winning}\label{sec:multi}
+Each observation now covers a whole game. Let $T$ be the candidate's final
+total and $M$ the largest opposing total at the end of the last round.
+Expected points measure $\mathbb E[T]$; the win rate estimates
+$\Pr(T\geq M)$. A loss by one point and a loss by 100 count equally for
+the second measure. The first rewards every additional point in either game.
+
+\fullplot{multiplayer}{Randomized seats, 20,000 games per marker. Both panels
+use the same games. Panel A includes losers' scores. Panel B shows win
+rates with 95\% CIs. The panels have different units.}{fig:multi}
+
+\subsection{Different objectives select different cutoffs}
+Among the original +SC cutoffs, 24 had the highest final mean (163.95) but won
+only 28.65\% of games. At 29 the final score fell to 162.29 while the win
+rate rose to 30.59\%. This is a gain of 1.94 pp (95\% CI: 1.05 to 2.83).
+The plain rules show a similar pattern: the highest mean total occurred
+at 27, the highest win rate at 30. The difference between policies cannot
+be inferred from mean game length alone: 24 +SC and 29 +SC averaged
+8.64 and 8.60 rounds respectively.
+
+\subsection{How costly is simplicity?}
+One-step gain had the highest observed final score (165.38) and win
+rate (31.255\%) of the 29 candidates. Its estimated advantage over
+29 +SC was 0.665 pp. The 95\% CI extends from a 0.241 pp disadvantage
+to a 1.571 pp advantage. These games leave room for a useful improvement
+but do not establish that the extra calculation pays off in wins.
+
+\clearpage
+\section{Why the rankings change}
+\input{distribution}
+\subsection{Which comparisons are well resolved?}
+\fullplot{contrasts}{First policy minus second. Bars show 95\% CIs; vertical
+lines mark zero. Left: solo points. Right: multiplayer percentage points.}{fig:contrast}
+Moving from 26 to 29 with protection-aware drawing costs 0.148 solo
+points but gains 1.265 pp in multiplayer wins. Moving from 30 to 29
+improves solo points, but the win-rate interval crosses zero
+($-0.276$ to $+1.526$ pp). The clearest result is the value of the
+exception itself. At 29 it adds 5.870 pp (95\% CI: 4.995 to 6.745).
+Its improvement ranges from 4.18 to 7.87 pp across cutoffs, with an
+equally weighted mean of 5.706 pp (95\% CI: 5.417 to 5.994).

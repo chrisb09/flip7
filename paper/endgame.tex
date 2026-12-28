@@ -1,0 +1,47 @@
+\section{When a losing draw is worth taking}
+The original design discussions proposed two reasons for adjusting a
+cutoff: a leader can afford to bank, whereas a trailing player may need
+to draw even when the expected point gain is negative. An action card
+can also change the opponent's score. These ideas concern the value of
+\emph{winning}, so the solo calculation alone cannot test them.
+
+\subsection{An illustrative endgame}
+Consider a hypothetical interleaved round with only two players still
+active. A player with 151 banked points holds 8, 9, 10, 11 and 12,
+worth 50. The other player has 190 banked points and a 12, and intends
+to stop at 202. Everyone else has finished below 200. Assume no protection
+and no other information about the deck beyond the six cards shown.
+
+Stopping guarantees a loss, 201 to 202. Drawing risks 50 points against
+44 remaining duplicates. The safe numbers contribute only
+$1^2+\cdots+7^2=140$ across the deck, and the modifiers contribute
+$30+50=80$. The immediate change in one's own points, ignoring effects
+on others and stopping after that draw, is
+\[
+ \frac{140+80-44\cdot50}{88}=-22.5.
+\]
+Yet every number from 2 through 7 and all six modifiers give an outright
+lead. If both players then stop, these $33/88=37.5\%$ of draws win
+outright. Drawing the 1 ties the game at 202, so $34/88\approx38.6\%$
+of draws earn win credit even before counting favorable action cards.
+
+\subsection{The value of changing an opponent's hand}
+Suppose instead the draw is Flip Three. Assigning it to the opponent
+can erase their 12 and leave them at 190. Even considering only the
+first forced draw, ten of the remaining 87 cards are twelves.
+Thus an additional disjoint path to victory has probability
+\[
+ \Pr(\text{Flip Three, then opponent duplicates immediately})
+    =\frac{3}{88}\frac{10}{87}\simeq0.39\%.
+\]
+This is a lower bound on that action's winning contribution, not
+its full value. Later forced draws can also bust the opponent. In
+contrast, if the opposing total were safely below 201 and the opponent
+were guaranteed to stay, banking would secure victory. The same hand
+can warrant a different choice solely because of the game state.
+
+\noteBox{Scope of the example.}{This is a constructed decision, not a
+frequency estimated from the runs. The sequential simulator does not
+normally expose two partially played hands to each other in this way.
+The example explains why imposing a universal upper cutoff, or treating
+an action as always worth zero, would require further justification.}

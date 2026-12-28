@@ -1,0 +1,40 @@
+\clearpage
+\section{How much is a Flip 7 worth?}\label{sec:seven}
+A Flip 7 means collecting seven \emph{distinct number values}. A zero
+counts, but an action or a modifier does not. In multiplayer this ends
+the round for the entire table. In solo play it awards 15 points
+and ends just that hand. How much of the gain from using protection
+comes from the bonus itself?
+
+\fullplot{seven-rates}{Exact solo probabilities, with equal horizontal distances
+representing equal ratios. Plain 27 and 27 +SC use the full score.
+The number-only rule ignores modifiers for the stopping decision.
+The optimal policy maximizes points, not seven-card finishes.}{fig:seven}
+
+\subsection{The bonus explains only part of the improvement}
+For a fixed rule, let $p_7$ be the probability of a Flip 7. The contribution
+of the bonus to mean points is exactly $15p_7$. At the full-score cutoff
+27, protection-aware drawing increases $p_7$ from 0.0254\% to 1.2236\%,
+roughly one finish in 82 rounds instead of one in 3,938. Yet the extra
+bonus contributes only $15(0.012236-0.000254)=0.180$ of the 1.168
+additional points per round. The remaining 0.989 points come from
+the ordinary value of cards added before the hand ends.
+
+\subsection{Always drawing sets an upper bound}
+Every solo deck order on which a policy completes seven would also
+produce seven under always draw: the player has followed the same
+prefix without stopping. Always draw therefore maximizes the chance
+of a Flip 7, at 11.772\%, but averages only 8.733 points. It scores
+zero on every other round. This bound uses automatic duplicate
+protection; the word ``plain'' elsewhere does not remove that protection.
+
+As a separate check, imagine removing all SC cards. With no protection
+the first seven number cards must be distinct. For multiplicities
+$w_v=\max(1,v)$ the exact probability is
+\[
+ \frac{[z^7]\prod_{v=0}^{12}(1+w_vz)}{\binom{79}{7}}
+ =\frac{251{,}060{,}381}{\binom{79}{7}}=8.661\%.
+\]
+The numerator counts seven-value sets, choosing one physical copy
+of each. Protection thus adds about 3.11 percentage points even
+when the player has no voluntary stopping decision.

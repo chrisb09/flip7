@@ -1,0 +1,53 @@
+\section{Future work: learning a stopping rule}
+\label{sec:evolution}
+The hand-written rules make different bets about which information
+matters. A genetic algorithm could test whether those choices reappear
+when the only feedback is the outcome of games. The following is a
+proposed experiment, not a result of the simulations above.
+
+\subsection{What would evolve?}
+Start with an interpretable rule. Write $r$ for the sum of number cards,
+$s$ for the modified score, $k$ for the number of distinct values, and
+$h$ for the protection indicator. Let $\Delta$ be the gap to the leading
+opponent and $N$ the table size. With fixed feature scales, draw when
+\[
+ r+\lambda(s-r) <
+ c + a h + b\,\mathbf{1}_{\{k=6\}} + d\,\Delta + e\,(N-3).
+\]
+Each individual is a vector of six coefficients $(c,\lambda,a,b,d,e)$.
+Setting $\lambda=0$ ignores modifiers for the decision; $\lambda=1$
+counts them in full. An intermediate value discounts them. A sufficiently
+large $a$ reproduces the protection exception. The coefficient $b$ tests
+whether being one number away from seven warrants extra risk.
+
+Initially give all individuals identical action targeting. In a second
+experiment evolve separate target scores for Freeze, Flip Three and
+surplus protection. Include current points, exposure to a duplicate,
+distance from 200 and protection status. Comparing the two experiments
+would isolate the value of choosing targets rather than just drawing well.
+
+\subsection{Two training environments, one independent test}
+Evolutionary policies have been tested in card games by
+Garc\'ia-S\'anchez et al.\ \cite{evolve}. For \textit{Flip 7}, compare
+two populations with equal budgets of simulated games:
+\begin{enumerate}
+\item \textbf{Self-play.} Sample opponents only from the evolving
+population. Retain a small archive of past champions and periodically
+test against them to detect cycling or forgotten strategies
+\cite{coevolution}.
+\item \textbf{Fixed opponents.} Train against a frozen subset of the
+hand-written rules. Balance table sizes, seats and opponent types.
+Keep some strong rules and some mixtures entirely out of training.
+\end{enumerate}
+For example, start with 64 individuals, preserve the best four each
+generation, and fill the remaining places by selecting parents in small
+random groups, exchanging coefficients and adding random perturbations.
+Run multiple independent populations for a fixed number of generations.
+Select on average win rate, not the best single game. Log the entire
+learning curve against a fixed validation panel.
+
+Freeze the selected policies before testing them on new seeds against
+held-out opponents, earlier champions and the other training regime.
+Report variability across training runs, not just across test games.
+An apparent victory against the current population may disappear against
+an earlier generation or a different opponent mixture.

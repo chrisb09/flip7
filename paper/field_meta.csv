@@ -1,0 +1,29 @@
+key,value
+started_utc,2026-12-13T18:29:56.602612+00:00
+status,complete
+games_per_policy_size,2000
+workers,4
+logical_chunks,8
+policies,47
+sizes,"3,4,5,6,7,8"
+base_seed,2026121300
+parity_games,282
+notebook_sha256,83924df329dd4f0169b1131b10752d72ed7a587ea7081f524727fda3397345a9
+python,3.12.3
+design,uniform 15-label opponents with replacement; uniform focal seats
+bases,cutoffs only; extras and opponent pool unchanged
+seed_formula,base_seed + players*100000 + variant_id*100 + chunk
+seven,terminal hand has seven distinct integers
+number_cards,"terminal held integer cards, including busted hands"
+draws,"all resolved focal draws, including actions and discarded duplicates"
+no_turn,focal never entered turn body after done/frozen checks
+no_decision,focal never called voluntary draw_card
+round_denominator,"all game rounds, including inactive focal rounds"
+moments,sums/sumsq of game totals; metric_rounds_cross=sum(game metric total*game rounds)
+se,sample SE for game means; game-cluster delta SE for pooled round ratios
+ci95,unclipped normal 1.96 SE; proportions use fraction units
+notebook_caveat,players recreated every round with score=0; notebook turn scheduling preserved
+elapsed_seconds,473.8980164420209
+total_games,564000
+summary_rows,282
+finished_utc,2026-12-13T18:37:50.500828+00:00

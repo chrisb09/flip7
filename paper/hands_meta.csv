@@ -1,0 +1,17 @@
+key,value
+workers,2
+rounds_per_original_policy,200000
+original_policies,29
+validation_rounds_per_policy,100000
+validation_policies,4
+seed,20261213
+logical_batches,8
+exact_wall_seconds_including_compile,84.0033224769868
+solo_wall_seconds_including_notebook_load_and_validation,341.4719958960195
+exact_checks,closed-form suffix; modifier predicate; 18 archived baselines
+notebook_checks,bust duplicate retained; repeated SC discarded; state reset
+simulation_checks,22 policies x 5 metrics within 5 Monte Carlo SE of exact
+sha256_paper/reference_notebook.ipynb,a810b3fcef6fb06d2ecf4ad1c295a29a893471cf964004f9b34230e5ba952a9f
+sha256_paper/fixed_results.json,549d804cdcf2acffe819e5eb1715e83f915c553019c96cc6e13fae12c59d7ab9
+sha256_paper/exact.py,4ed008d57c70281ec565679167a008c157fcb74bfb75b51c592318448d8cd991
+sha256_paper/hands.py,0d9de2c96b8b6877f9e530672c92bac39902f403752be3dfb1e7473e0a249ed1

@@ -1,0 +1,27 @@
+\section{Related work and research questions}
+In games where a player may bank a reward or risk losing it, a stopping
+rule needs an objective. Neller and Presser \cite{pig} solved two-player
+\textit{Pig} by including both players' scores in the state. Their solution
+explains why ``hold at 20'' can be a reasonable opening approximation
+yet poor advice late in the game. Zhu and Ma \cite{dice} found different
+best fixed targets in two variants of two-dice Pig. Zhu et al.\
+\cite{simultaneous} extended the analysis to simultaneous decisions and
+multiple opponents. Glenn and Aloi \cite{cantstop} compared playable
+heuristics for \textit{Can't Stop} when a full solution was impractical.
+These studies motivate comparing a short rule with a more informed
+benchmark under a specified objective.
+
+Two independent computational studies address \textit{Flip 7} directly.
+Murch \cite{murch} reports a simplified solo value of 22.232 points and
+suggests standing at 23 as a rough guide. He also reports that a policy
+with better mean round scores won less often at four- and six-player
+tables. Van den Ende \cite{dirck} found a target near 25 against three
+opponents with random targets from 1 to 50. He continued while protected
+and tested raising the target by one tenth of the gap to the leader.
+His final rule draws through the target, so ``25'' can mean stopping
+at 26 in our notation. These online analyses use different opponent
+distributions and information. We isolate the protection exception at
+each cutoff, measure both final scores and wins, and test sensitivity
+to seating and opponent composition.
+
+\input{questions}

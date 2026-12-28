@@ -1,0 +1,14 @@
+key,value
+measured_at,2026-12-13T19:04:29+01:00
+cpu_model,Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
+logical_cpus,8
+memory,7.6 GiB
+os,Linux 6.8.0-155-generic
+python,3.12.3
+loadavg_1min/5min_at_start,5.12/3.51
+processes_used,"1 (single process, other system work concurrent)"
+loadavg_1min/5min_at_end,4.69/3.60
+original_elapsed_pool_100k,"47.87 s wall; 100,000 games; 8 worker processes"
+original_elapsed_solo,"43.48 s wall; 200,000 rounds/variant; 8 worker processes"
+original_elapsed_mp_sweep,"203.28 s wall; 20,000 games/variant; 8 worker processes"
+original_elapsed_mp_random_seat,"221.35 s wall; 20,000 games/variant; 8 worker processes"

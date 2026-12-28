@@ -1,0 +1,89 @@
+\clearpage
+\section{Experimental design}\label{sec:methods}
+The original study consists of four independent experiments.
+The solo design isolates the stopping decision. The multiplayer designs
+change the unit of analysis and the distribution of positions.
+
+\begin{center}
+\captionof{table}{The first three experiments test 29 candidates in independent
+rounds or games. The tournament samples 15 policy labels and counts wins per
+seat appearance, including repeated labels in one game.}
+\sffamily\small
+\begin{tabularx}{\linewidth}{lXrr}
+\toprule
+Experiment & Sampling unit & Per policy & Total\\
+\midrule
+Solo & One fresh round & 200,000 & 5,800,000 rounds\\
+Random seat & One candidate, uniform seat & 20,000 & 580,000 games\\
+First seat & One candidate, seat zero & 20,000 & 580,000 games\\
+Pool tournament & All seats sampled & Varies by label & 100,000 games\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Solo: a fresh round with no opponents}\label{sec:solo-method}
+The solo routine draws one card before the first decision and samples
+without replacement until the player stops, busts or collects seven
+numbers. It retains Freeze and Flip Three as inert cards. A second SC
+is discarded. The fixed-draw counter resets before each round.
+We record points, including zeros, survival, number-card count and
+seven-number finishes. The primary outcome is mean points per round.
+
+\subsection{Multiplayer: a shared deck and a race to 200}\label{sec:mp-method}
+In the original multiplayer experiments, table size $N$ is uniform on
+$\{3,\ldots,8\}$. Opponents are drawn independently with replacement
+from the eleven additional candidates plus 26 and 30 with and without
+the SC exception. The 26 rules are called Claude and Claude +SC in
+the pool. Uniform sampling is over labels: Claude multiplayer and Claude
+are separate entries even though they behave alike. A policy can face
+copies of itself.
+
+Each round starts with a fresh shuffled deck. In fixed seat order,
+each active player resolves pending draws and then makes voluntary
+decisions until finished. There is no automatic opening deal to all
+players. A player can complete seven before a later seat draws anything.
+If the deck runs out, the simulator can reshuffle cards outside hands,
+up to five times. A safeguard ends stalled rounds. After each round the
+game adds scores to a separate vector and stops if a total reaches 200
+or 500 rounds have elapsed. Tied leaders share win credit (one each);
+the elimination pilot instead plays out ties as in the FAQ \cite{op}.
+
+\subsection{Action timing and targeting}\label{sec:targeting}
+Players keep their first SC. Greedy rules give an extra copy to the
+lowest-scoring active opponent without SC, discarding it if none qualifies.
+Freeze immediately ends the target's round. Flip Three queues three
+forced draws, resolved before the target's next voluntary decision.
+Both target the highest-scoring active opponent, or the drawer if alone.
+With visible scores 18, 34 and 27, a greedy player targets 34 with Freeze
+and 18 with spare protection if eligible. Ties favor the first eligible
+seat. Coin flip instead samples among eligible opponents and itself;
+choosing itself for spare protection discards the extra copy.
+
+\clearpage
+\section{Sampling, replication and uncertainty}
+\subsection{Why seat assignment matters}\label{sec:mp-designs}
+\textbf{Random seat (primary).} Draw $N$, choose one seat uniformly,
+fill the table from the pool and replace the selected seat with the
+candidate. That seat remains fixed throughout the game. The outcome
+averages over positions in the sequential simulator. It does not simulate
+interleaved turns.
+
+\textbf{First seat (sensitivity check).} Place the candidate first in
+every round and sample $N-1$ opponents. The comparison with random seating
+measures how much the result changes when the candidate always has the
+first opportunity to draw. These are new games, not the same cards replayed
+from a different seat.
+
+\textbf{Pool tournament.} Sample all $N$ seats. Count every appearance
+of a policy, including repeated appearances within a game. Larger tables
+therefore have more weight. A policy's win rate divides its winner
+credits by its own appearances. Appendix~\ref{app:pool} derives the
+weighting difference and reports the full tournament.
+
+\subsection{Independent random streams}\label{sec:seeds}
+The original runs used eight equal batches. Each batch seeded Python's
+\texttt{random} generator once. For zero-based candidate index $i$ in
+Appendix~\ref{app:solo} and batch $w=0,\ldots,7$, the seed was
+$b+100i+w$, where $b$ was 10,000 for solo, 50,000 for first seat
+and 70,000 for random seat. Tournament seeds were $1{,}000+w$.
+Candidate comparisons use independent streams rather than paired decks.
