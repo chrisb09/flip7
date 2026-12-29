@@ -10,8 +10,9 @@
   $citation_authors
   <meta name="citation_pdf_url" content="https://paper.christian-f-brinkmann.de/flip7/flip7.pdf">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <script src="theme.js"></script>
-  <link rel="stylesheet" href="base.css">
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="base.css?v=2">
+  <link rel="stylesheet" href="navigation.css">
   <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body id="top">
@@ -20,19 +21,17 @@
       <rect x="1.5" y="3.5" width="17" height="13" rx="2.5"/><path d="m2 5 8 6 8-6"/>
     </symbol>
   </svg>
-  <a class="skip" href="#abstract">Skip to paper</a>
+  <a class="skip" href="#abstract" data-de="Zum Paper">Skip to paper</a>
   <header>
-    <div class="bar wrap" role="navigation" aria-label="Main navigation">
-      <a class="brand" href="https://christian-f-brinkmann.de/" aria-label="Christian F. Brinkmann"><span>Christian F. Brinkmann</span></a>
-      <a href="https://projects.christian-f-brinkmann.de/">Projects</a>
+    <div class="cfb-nav" role="navigation" aria-label="Main navigation">
+      <a class="cfb-home" href="https://christian-f-brinkmann.de/" aria-label="Christian F. Brinkmann"><img src="monogram.svg" width="48" height="36" alt=""><span>Christian F. Brinkmann</span></a>
+      <a href="https://projects.christian-f-brinkmann.de/" data-de="Projekte">Projects</a>
       <a href="https://paper.christian-f-brinkmann.de/" aria-current="location">Papers</a>
-      <a href="mailto:kontakt@christian-f-brinkmann.de">Contact</a>
-      <button class="theme" type="button" aria-label="Dark mode" hidden>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-          <path class="moon" d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z"/>
-        </svg>
-      </button>
+      <a href="mailto:kontakt@christian-f-brinkmann.de" data-de="Kontakt">Contact</a>
+      <div class="cfb-settings" hidden>
+        <label class="cfb-language"><select aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option></select></label>
+        <label class="cfb-theme"><select aria-label="Appearance"><option value="light" data-de="Hell">Light</option><option value="dark" data-de="Dunkel">Dark</option><option value="system">System</option></select></label>
+      </div>
     </div>
     <div class="cover">
       <div class="wrap">
@@ -43,23 +42,23 @@
         <img class="hand" src="hand.svg" alt="" width="480" height="340">
         <div class="authors">$authors</div>
         <div class="actions">
-          <a class="primary pdf" href="flip7.pdf" download>Download PDF</a>
-          <a class="repo" href="$repository">Code and data</a>
+          <a class="primary pdf" href="flip7.pdf" download data-de="PDF herunterladen">Download PDF</a>
+          <a class="repo" href="$repository" data-de="Code und Daten">Code and data</a>
         </div>
       </div>
     </div>
   </header>
   <main class="wrap">
-    <nav aria-label="Table of contents">
-      <h2>Contents</h2>
+    <nav aria-labelledby="contents-heading">
+      <h2 id="contents-heading" data-de="Inhalt">Contents</h2>
       <button hidden type="button" aria-expanded="false" aria-controls="sections">
-        Contents <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <span data-de="Inhalt">Contents</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="sections">$contents</div>
     </nav>
     <article>$article</article>
   </main>
-  <footer class="wrap"><a href="#top">Back to top ↑</a><a href="https://paper.christian-f-brinkmann.de/">All papers</a><a href="$repository">GitHub</a></footer>
+  <footer class="wrap"><a href="#top" data-de="Nach oben ↑">Back to top ↑</a><a href="https://paper.christian-f-brinkmann.de/" data-de="Alle Paper">All papers</a><a href="$repository">GitHub</a></footer>
   <script>
     const nav = document.querySelector('nav');
     const button = nav.querySelector('button');

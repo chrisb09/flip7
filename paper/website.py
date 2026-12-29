@@ -118,7 +118,7 @@ def main():
                                      for name, _ in authors),
         authors="".join(byline), contents=links, article=str(doc),
         repository=escape(doc.find("a", string="project repository")["href"]))
-    for asset in ["base.css", "style.css", "theme.js", "monogram.svg", "favicon.svg", "hand.svg"]:
+    for asset in ["base.css", "navigation.css", "style.css", "theme.js", "monogram.svg", "favicon.svg", "hand.svg"]:
         shutil.copyfile(WEB / asset, SITE / asset)
     shutil.copyfile(ROOT / "flip7.pdf", SITE / "flip7.pdf")
     (SITE / "index.html").write_text(page)

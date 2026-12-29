@@ -1,0 +1,61 @@
+/* Keep identical in the homepage, portfolio and offline paper assets. */
+html { overflow-y: scroll }
+.cfb-nav {
+  --nav-ink: #22262e;
+  --nav-accent: #244dc5;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(1088px, calc(100% - 80px));
+  min-height: 80px;
+  margin-inline: auto;
+  color: var(--nav-ink);
+  font: 500 15px/1.5 system-ui, sans-serif;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.dark .cfb-nav { --nav-ink: #eff2f8; --nav-accent: #a9c1ff }
+.cfb-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 7px;
+}
+.cfb-nav .cfb-home { gap: 12px; margin-right: auto; font-size: 14px }
+.cfb-home img { width: 48px; height: 36px; filter: grayscale(1) brightness(.7) }
+.dark .cfb-home img { filter: brightness(0) invert(.95) }
+.cfb-nav a:hover, .cfb-nav a[aria-current] { color: var(--nav-accent); text-decoration: underline 2px }
+.cfb-settings { display: flex; align-items: center; gap: 4px }
+.cfb-settings[hidden] { display: none }
+.cfb-settings label { position: relative; display: grid; place-items: center; width: 36px; height: 44px }
+.cfb-settings label::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: var(--symbol) center/contain no-repeat;
+}
+.cfb-language { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='9'/%3E%3Cpath d='M3 12h18'/%3E%3C/svg%3E") }
+.cfb-theme { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'/%3E%3C/svg%3E") }
+.dark .cfb-theme { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z'/%3E%3C/svg%3E") }
+.cfb-settings select { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; font: 16px system-ui, sans-serif }
+.cfb-settings label:hover { color: var(--nav-accent) }
+.cfb-settings label:focus-within, .cfb-nav a:focus-visible { outline: 3px solid var(--nav-accent); outline-offset: 2px }
+@media (max-width: 800px) {
+  .cfb-nav { width: calc(100% - 40px); min-height: 66px; gap: 14px; font-size: 14px }
+  .cfb-home span { display: none }
+  .cfb-home img { width: 40px }
+}
+@media (max-width: 390px) {
+  .cfb-nav { gap: 10px }
+  .cfb-settings { gap: 0 }
+  .cfb-settings label { width: 32px }
+}
+@media (max-width: 359px) {
+  .cfb-nav { gap: 7px; font-size: 12px }
+  .cfb-home img { width: 30px }
+  .cfb-settings label { width: 28px }
+}
+@media print { .cfb-nav { display: none } }
