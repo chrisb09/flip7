@@ -2,7 +2,7 @@
 .skip { position: absolute; top: -5rem; left: 1rem; padding: 1rem; background: var(--paper); z-index: 3 }
 .skip:focus { top: 0 }
 footer, nav button { display: flex; align-items: center }
-.authors a, nav a, footer a { text-decoration: none }
+nav a, footer a { text-decoration: none }
 nav button svg {
   width: 20px; height: 20px; fill: none; stroke: currentColor;
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
@@ -20,8 +20,6 @@ nav button svg {
 .authors { display: flex; align-self: start; gap: clamp(16px, 2vw, 30px); margin-top: 26px }
 .authors > * { font: 600 clamp(14px, 1.2vw, 16px)/1.35 var(--sans); color: var(--ink); letter-spacing: -.025em }
 .actions { align-self: start }
-.authors a:hover { color: var(--blue) }
-.authors svg { width: .87em; height: .87em; color: var(--blue); margin-left: .4em; vertical-align: -.09em }
 .authors span { display: block; font: 400 clamp(12px, 1.07vw, 14px)/1.55 var(--sans); letter-spacing: 0; color: var(--slate) }
 .authors span:first-of-type { margin-top: .4em }
 main.wrap {
@@ -75,7 +73,6 @@ li:target, .scroll:focus-visible { background: var(--wash) }
 footer { border-top: 1px solid var(--line); justify-content: space-between; padding-block: 32px; font-size: 15px }
 @media (max-width: 980px) {
   .authors { gap: 15px; margin-top: 28px }
-  .authors svg { display: none }
   .cover .wrap { grid-template-columns: 68% 32% }
   main.wrap { column-gap: 5%; grid-template-columns: 25% minmax(0, 1fr) }
 }

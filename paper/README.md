@@ -10,8 +10,11 @@ results are unchanged. Run the commands below from `flip7/paper/`.
 ## Read or rebuild
 
 Open `site/index.html` directly or copy the entire `site/` directory to a
-static host. The site uses system fonts, local figures and a local PDF. Author email addresses
-are optional in `flip7.tex`. To rebuild both from the supplied tables and
+static host. The site uses system fonts, local figures and a local PDF.
+Use `\IEEEauthorblockN` for each name. Add `\IEEEauthorblockA` with the
+institution and location only for authors with an affiliation. The website
+builder rejects author email addresses before compiling the PDF.
+To rebuild both from the supplied tables and
 figures, edit `flip7.tex`, `references.tex` or `web/`, then run:
 
 ```sh

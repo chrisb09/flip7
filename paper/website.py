@@ -78,27 +78,22 @@ def tables(doc):
 
 
 def main():
+    tex = (ROOT / "flip7.tex").read_text()
+    authors = re.findall(r"\\IEEEauthorblockN\{(.*?)\}(?:\s*\\IEEEauthorblockA\{(.*?)\})?", tex, re.S)
+    if any("@" in name + info for name, info in authors):
+        raise ValueError("Remove author email addresses before publishing.")
     SITE.mkdir(exist_ok=True)
     subprocess.run(["latexmk", "-pdf", "-silent", "-interaction=nonstopmode", "-halt-on-error",
                     "flip7.tex"], cwd=ROOT, check=True)
-    tex = (ROOT / "flip7.tex").read_text()
     title = re.search(r"pdftitle=\{(.+?)\}", tex)[1]
-    authors = re.findall(r"\\IEEEauthorblockN\{(.*?)\}(?:\s*\\IEEEauthorblockA\{(.*?)\})?", tex, re.S)
     byline = []
     for name, info in authors:
-        if not info:
-            byline.append(f'<div>{escape(name.replace("~", " "))}</div>')
-            continue
-        institution, city, *contact = map(str.strip, info.split(r"\\"))
         name = escape(name.replace("~", " "))
-        affiliation = f'<span>{escape(institution)}</span><span>{escape(city)}</span>'
-        if contact:
-            email, = contact
-            assert "@" in email
-            byline.append(f'<a href="mailto:{escape(email)}" title="{escape(email)}">'
-                          f'{name}<svg aria-hidden="true"><use href="#mail"/></svg>{affiliation}</a>')
-        else:
-            byline.append(f'<div>{name}{affiliation}</div>')
+        affiliation = ""
+        if info:
+            institution, city = map(str.strip, info.split(r"\\"))
+            affiliation = f'<span>{escape(institution)}</span><span>{escape(city)}</span>'
+        byline.append(f'<div>{name}{affiliation}</div>')
     doc = convert(tex)
     illustrate(doc)
     tables(doc)
