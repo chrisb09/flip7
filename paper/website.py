@@ -89,11 +89,8 @@ def main():
     byline = []
     for name, info in authors:
         name = escape(name.replace("~", " "))
-        affiliation = ""
-        if info:
-            institution, city = map(str.strip, info.split(r"\\"))
-            affiliation = f'<span>{escape(institution)}</span><span>{escape(city)}</span>'
-        byline.append(f'<div>{name}{affiliation}</div>')
+        details = "".join(f'<span>{escape(line.strip())}</span>' for line in info.split(r"\\") if line.strip())
+        byline.append(f'<div>{name}{details}</div>')
     doc = convert(tex)
     illustrate(doc)
     tables(doc)

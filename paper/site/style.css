@@ -105,7 +105,6 @@ footer { border-top: 1px solid var(--line); justify-content: space-between; padd
   .title p { margin-top: 10px; text-wrap: balance; line-height: 1.3 }
   .authors { width: 100%; display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); text-align: center }
   .authors > * { font-size: 14px; text-wrap: balance; min-width: 0; overflow-wrap: anywhere }
-  .authors span:last-child { display: none }
   .authors span { line-height: 1.3; font-size: 12px }
   figure, div[id^="tab:"] { margin-block: 24px }
   math[display="block"], math:has(mrow > :nth-child(9)) { font-size: min(.98em, 3.95vw) }
