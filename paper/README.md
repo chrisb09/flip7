@@ -10,7 +10,8 @@ results are unchanged. Run the commands below from `flip7/paper/`.
 ## Read or rebuild
 
 Open `site/index.html` directly or copy the entire `site/` directory to a
-static host. The site uses system fonts, local figures and a local PDF.
+static host. The site uses system fonts, local figures and local copies of
+the paper and flyer PDFs.
 Use `\IEEEauthorblockN` for each name and `\IEEEauthorblockA` for the
 optional city and country. The website
 builder rejects author email addresses before compiling the PDF.
@@ -26,6 +27,15 @@ This requires TeX Live with `IEEEtran`, pdfLaTeX, `latexmk`, Pandoc 3
 The builder checks the sections, equations, figures, table rows, and internal
 references. `web/base.css` and `web/theme.js` also style the paper index.
 For PDF alone: `latexmk -pdf -interaction=nonstopmode -halt-on-error flip7.tex`.
+
+### German strategy flyer
+
+[Noch eine Karte?](flip7-flyer-de.pdf) is a two-page A4 handout for players.
+The website build copies the checked-in PDF. To edit the flyer, update
+[`flyer.py`](flyer.py) and run `python3 flyer.py` before `python3 website.py`.
+The flyer generator needs Python's `reportlab` and `qrcode`, Fontconfig
+(`fc-match`), and the Space Grotesk and Lato TrueType fonts. It reads the
+stopping rules and strategy comparison from `expanded/results/`.
 
 ## Analyze the supplied simulations
 

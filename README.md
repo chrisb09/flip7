@@ -5,6 +5,7 @@ Christian F. Brinkmann, Thomas Norrenbrock, and Tobias H. Brinkmann
 
 [Read online](https://paper.christian-f-brinkmann.de/flip7/) ·
 [Download the paper](https://paper.christian-f-brinkmann.de/flip7/flip7.pdf) ·
+[German strategy flyer (2 pages, PDF)](paper/flip7-flyer-de.pdf) ·
 [Reproduce the results](paper/README.md)
 
 How much more risk should you take when more people sit down to play?

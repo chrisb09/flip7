@@ -112,7 +112,8 @@ def main():
         repository=escape(doc.find("a", string="project repository")["href"]))
     for asset in ["base.css", "navigation.css", "style.css", "theme.js", "monogram.svg", "favicon.svg", "hand.svg"]:
         shutil.copyfile(WEB / asset, SITE / asset)
-    shutil.copyfile(ROOT / "flip7.pdf", SITE / "flip7.pdf")
+    for pdf in ["flip7.pdf", "flip7-flyer-de.pdf"]:
+        shutil.copyfile(ROOT / pdf, SITE / pdf)
     (SITE / "index.html").write_text(page)
     print(SITE / "index.html")
 
