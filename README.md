@@ -12,6 +12,12 @@ How much more risk should you take when more people sit down to play?
 We compare simple stopping rules with an exact solo benchmark and analyze
 993,183,385 multiplayer games at tables of three to 18 players.
 
+For one active player with a fresh 94-card deck, including Freeze and
+Flip Three, optimal play earns 20.298 points per round. Stop at a number
+sum of 24 and keep drawing with Second Chance to earn 20.205 points
+(99.5% of the optimum). Stopping at 23 scores almost as well. Forced
+draws can still cause a bust after protection is spent.
+
 Against opponents who use uniformly sampled number-only cutoffs from 15
 to 40 and keep drawing while protected by Second Chance, a simple rule
 works well. Add only the number cards, keep drawing while protected, and
@@ -23,7 +29,8 @@ depends on the opponent pool.
 
 - [Manuscript](paper/flip7.tex), [PDF](paper/flip7.pdf) and [offline edition](paper/site/)
 - [Multiplayer engine and analysis](paper/expanded/), [data](paper/expanded/data/) and [tables and figures](paper/expanded/results/)
-- [Exact solo solver](paper/exact.py) and [independent recurrence](paper/sevens.py)
+- [94-card solo solver and validation](paper/solo/) and [exact results](paper/solo/results.csv)
+- [Earlier 88-card comparison](paper/exact.py) and [independent recurrence](paper/sevens.py)
 - [Exploratory notebook](flip7.ipynb) and earlier experiments in `paper/` for background
 
 The [reproduction guide](paper/README.md) identifies the files used for

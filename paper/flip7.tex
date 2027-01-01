@@ -30,12 +30,13 @@ Exact Solo Theory and Multiplayer Simulation}
 \maketitle
 
 \begin{abstract}
-We study when to stop drawing in \textit{Flip 7}. Our solo model treats
-Freeze and Flip Three as inert in the standard 94-card deck.
-Exact dynamic programming yields a maximum expected
-round score of 22.250 points. A simple rule earns 22.153 points per
-round (99.6\% of the optimum): stop when the number cards sum to at
-least 25, ignoring modifiers, but keep drawing while holding Second Chance.
+We study when to stop drawing in \textit{Flip 7}. For one player
+facing a fresh 94-card deck, including Freeze and Flip Three, exact
+dynamic programming gives a maximum expected score of 20.298 points.
+A simple rule earns 20.205 points per round (99.5\% of the optimum):
+stop when the number cards sum to at least 24, ignoring modifiers,
+but keep drawing while holding Second Chance. This override is optimal
+for expected solo points even though forced draws can still cause a bust.
 
 We analyze 993.18 million multiplayer games at tables of three to
 18 players. Against opponents using uniformly sampled number-only
@@ -63,19 +64,20 @@ Suppose you hold 29 points and a \textit{Second Chance} (SC) card in
 \textit{Flip 7} \cite{op}. Should you draw again? Without protection,
 drawing a duplicate number card erases your round score. With SC, a
 duplicate uses up your protection but leaves you with 29 points.
-In our simplified solo model, you can then stop. If you were prepared
-to bank 29 points, you risk none of them by drawing while protected.
+If you are the last active player and draw \textit{Flip Three},
+you may have to draw again after losing that protection. Is the
+extra reward worth the risk?
 
-At a multiplayer table, each draw changes the shared deck and may
-introduce a \textit{Freeze} or \textit{Flip Three} action that affects
-the race to 200 points. Even without protection, two hands with the
+Even without protection, two hands with the
 same score can call for different decisions. Consider two 24-point
 hands with no modifiers or SC: $\{1,11,12\}$ and $\{7,8,9\}$. Removing
 either hand from a full deck leaves 21 duplicates among 91 cards.
 Drawing an 11 or 12 would bust the first hand but add points to the
-second. If we assign zero immediate gain to Freeze and Flip Three,
-the expected gain from one draw is $-66/91\approx-0.725$ points for
-the first hand and $+6/91\approx+0.066$ points for the second.
+second. In solo play, drawing and then playing optimally changes
+the expected score relative to stopping by $-0.559$ points for the
+first hand and $+0.279$ for the second. If we instead stop at the
+first opportunity after drawing, both gains are negative ($-1.009$
+and $-0.215$). The option to draw again changes the second decision.
 
 A practical stopping heuristic should be usable without tracking every
 unseen card. We ask how closely simple policies approach the exact solo
@@ -135,11 +137,14 @@ The focal policies are:
 The +SC rule also draws whenever the player holds SC.
 \item \textbf{Number-only cutoffs:} Both variants use $r<c$ as the
 cutoff test. Players still bank the full score, including any bonus.
-\item \textbf{Hand-aware one-step gain:} Draw if the expected change
-in score from one draw, $G(H)$, is nonnegative. The calculation removes
+\item \textbf{One-step gain:} Draw if the estimated immediate change
+in score is nonnegative. This hand-only heuristic removes
 only the player's scoring cards and any held SC from the 94-card deck.
 It accounts for busts, protection, modifiers, and the seven-number bonus.
-Freeze and Flip Three contribute zero immediate gain.
+It values only the card drawn. All actions then resolve in full.
+\item \textbf{One-turn gain (solo):} Draw if the expected gain through
+all forced draws, banking at the next opportunity, is nonnegative.
+This calculation uses the actual remaining deck.
 \item \textbf{Bellman-optimal policy:} Use dynamic programming (DP) to
 maximize the expected solo round score in each state.
 \item \textbf{Baselines:} \emph{Always draw} (never stop voluntarily) and
@@ -151,23 +156,16 @@ Table~\ref{tab:designs} summarizes the experiments. Multiplayer games
 use a single deck and interleaved turns \cite{op}. Each player keeps
 the same policy throughout a game.
 \begin{enumerate}
-\item \textbf{Exact solo DP:} We used backward induction on the 88
-effective cards that remain after omitting the three Freeze and three
-Flip Three cards. Simulated means for 18 archived
-full-score policies (200,000 rounds each) and four new number-only
-checks (100,000 rounds each) were within 1.72 and 1.40 standard errors
-(SEs) of their exact values, respectively.
-Four additional full-score checks tested cutoffs 26 and 32 with and
-without the +SC override (100,000 rounds each). Full-score 26 plain
-averaged 20.494 points against an exact mean of 20.644, a discrepancy
-of 3.30 SEs using the exact score variance. Repeating all four checks
-with a fresh seed reduced that discrepancy to 1.60 SEs; the largest
-discrepancy on repetition was 1.86 SEs. Results using \texttt{double}
-and \texttt{long double} agreed within $2.3\times10^{-13}$. An independent
-recurrence averaged over modifier placements to evaluate number-only
-cutoffs 1--57 and Always draw. For cutoffs 24--32, with and without
-+SC, all five shared statistics agreed with the full-state DP within
-$3\times10^{-14}$.
+\item \textbf{Exact solo DP:} We evaluated all four cutoff families
+from 15 to 40 by backward induction. As a check, we simulated two
+million fresh rounds per policy using the multiplayer engine's
+card-by-card mechanics with one active seat. We checked all four
+families at 23--27, Always draw, one-step gain and the DP policy.
+Across these 23 policies the largest absolute discrepancy was
+1.96 standard errors (SEs) for mean points and 2.83 SEs across
+points, survival and seven-number finishes. The optimal decisions
+agreed in \texttt{double} and \texttt{long double} arithmetic,
+drawing on ties within $10^{-12}$ points.
 \item \textbf{Number-only sweep:} For each table size $N=3,\ldots,18$,
 we independently assigned each seat a uniform random cutoff from 15
 through 40, always with +SC. Each cutoff has about ten million
@@ -199,7 +197,7 @@ opponent policy.
 \toprule
 Study & Scope & Scale & Unit \\
 \midrule
-Exact solo DP & Full 24--32; num.\ 1--57 & 3.40M & States visited \\
+Solo DP check & 23 policies, 94 cards & 46,000,000 & Rounds \\
 Number-only & 26 rules, 3--18 players & 518,728,105 & Games \\
 Four families & 104 rules, 3--18 players & 466,855,292 & Games \\
 Matched pool & 4 candidates, 3--18 players & 6,400,000 & Games \\
@@ -219,7 +217,8 @@ Freeze makes the target stop for the round and preserves the hand score.
 Flip Three forces three draws unless the target busts or collects seven
 distinct numbers. SC takes effect immediately. Other actions drawn
 during the sequence resolve afterward in draw order if the target
-survives and the round continues. The game ends when a round finishes
+survives and the round continues. Each nested Flip Three resolves
+fully before the next pending action. The game ends when a round finishes
 with a unique leader at 200 points or more. If the leaders tie, all
 players continue.
 
@@ -279,26 +278,25 @@ pool these differences across seats.
 
 \section{Exact Solo Theory}
 \subsection{Sufficient State and Bellman Solution}
-The solo model treats Freeze and Flip Three as inert, leaving 88
-effective cards. Under the publisher's rules, the last active player
-must apply both actions to themselves \cite{op}.
+We model a single round with one active player and a fresh deck.
+The first draw is mandatory. As for the last active player under
+the publisher's rules \cite{op}, Freeze banks the hand and Flip Three
+forces the player to draw. Extra SC cards are discarded.
 
 Let $S$ and $B$ be the sets of number ranks and modifiers held,
 respectively. Let $j$ count SC cards drawn, $u$ count duplicates
 canceled by SC, and $h\in\{0,1\}$ indicate active protection. Every
 duplicate either consumes protection or causes a bust, regardless of
-rank. Thus $x=(S,B,j,u,h)$ suffices: the remaining deck contains
-$n(x)=88-k-|B|-j-u$ cards, of which
+rank. Write $x=(S,B,j,u,h)$. We call numbers, modifiers and SC
+ordinary cards. There are $n(x)=88-k-|B|-j-u$ such cards left, of which
 $d(x)=\sum_{i\in S}(w_i-1)-u$ are duplicates.
-Each draw reduces $n(x)$, so the state graph is acyclic. It has at most
-$\bigl(\sum_{k=0}^6\binom{13}{k}\bigr)2^6\bigl(\sum_{j=0}^3(2j+1)\bigr)=4{,}194{,}304$
-nonterminal states.
-For a continuation value $F$, define
-\begin{equation}
-(\mathcal{T} F)(x)=\sum_y P(y\mid x,\mathrm{draw})F(y).
-\end{equation}
-Each of the following transitions has probability equal to its card
-count divided by $n(x)$:
+At a voluntary decision all three Freezes remain, since resolving
+one ends the round. Only the remaining Flip Three count $t$ is
+needed in addition to $x$. Even with six numbers, six modifiers,
+three SC cards and three cancellations, $n(x)\ge70$.
+
+Let $P$ average over one ordinary draw. Divide each of the
+following counts by $n(x)$:
 \begin{itemize}
 \item Each unseen rank $v\notin S$ has $w_v$ copies and adds $v$ to $S$.
 \item There are $d(x)$ duplicates. If protected, increment $u$
@@ -308,51 +306,69 @@ additive cards increase $b$ and $\times 2$ sets $m=2$.
 \item There are $3-j$ SC cards left. Drawing one increments $j$ and
 sets $h=1$. A player who already has protection discards the extra copy.
 \end{itemize}
-Unlisted coordinates are unchanged. With $F_*(\mathrm{bust})=0$ and
-$F_*(x)=s(x)+15$ when $k=7$, the recurrence for other states is
-$F_*(x)=\max\{s(x),(\mathcal{T}F_*)(x)\}$. The solver visits 3,404,288
-nonterminal states and gives
+Treat bust and seven as absorbing, paying zero and $s+15$ respectively.
+To price a draw, first reveal only the card categories (ordinary,
+Freeze, Flip Three), sampling without replacement from $(n,3,t)$.
+Complete each forced triple before resolving its deferred actions
+in order, including nested triples. The ordinary cards remain in a
+uniform random order independent of this schedule.
+
+Let $a_i$ be the probability that the schedule ends in Freeze
+after $i$ ordinary cards. Let $b_i$ be the probability of returning
+to a decision after resolving $i$ Flip Threes. The latter case uses
+$1+2i$ ordinary cards: each triple adds three draws and occupies
+one slot itself. If a bust or seven occurs earlier, absorption
+preserves its payoff. With $s$ denoting the banking value, the
+expected score from drawing is
 \begin{equation}
-F_*(\emptyset,\emptyset,0,0,0) = 22.250403414\text{ points},
+D_t=\sum_{i=0}^{2t}a_i P^i s
++\sum_{i=0}^{t}b_i P^{1+2i}V_{t-i}.
 \end{equation}
-with ties resolved in favor of drawing. The player survives 68.24\%
-of rounds and collects seven distinct numbers in 1.565\% of rounds
-(Table~\ref{tab:solo}). One-step gain earns 22.22103 points per round,
-only 0.02937 points below the optimum.
+Each return uses at least one ordinary card, so backward induction
+gives $V_t(x)=\max\{s(x),D_t(x)\}$. From the fresh deck,
+\begin{equation}
+V_3(\emptyset,\emptyset,0,0,0)=20.297577256.
+\end{equation}
+The optimal policy survives 70.66\% of rounds (Table~\ref{tab:solo}).
+One-step gain earns 20.290 points, ahead of one-turn gain at 20.270.
+The latter accounts for forced draws but ignores future voluntary
+draws, as in the two 24-point hands. For comparison, removing all
+six Freeze and Flip Three cards recovers the earlier optimum of
+22.250 points and a mean of 22.153 for number-only 25~+SC.
 
 \begin{table}[t]
 \centering
 \caption{Exact Solo Results. Loss Is the Mean Shortfall From the Optimum
-in Points. Draws Include Inert Action Cards.}
+in Points. Survival Includes Frozen Hands.}
 \label{tab:solo}
 \scriptsize
-\begin{tabular}{@{}lrrrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Policy & Mean & Loss & Surv.\ (\%) & Seven (\%) & Draws \\
+Policy & Mean & Loss & Surv.\ (\%) & Seven (\%) \\
 \midrule
-\csname @@input\endcsname solo_compact_rows.tex
+\csname @@input\endcsname solo/rows.tex
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Second Chance and Safe Accumulation}
-At a fixed solo cutoff, continuing while protected leaves the probability
-of survival unchanged (66.41\% at full-score 27). Once a protected player
-reaches the cutoff, the +SC rule keeps drawing until a duplicate consumes
-the protection or a seventh distinct number ends the round. The player
-never needs to risk an unprotected draw after reaching the cutoff.
+\subsection{Second Chance and Forced Draws}
+In every protected decision state evaluated, drawing and then
+playing optimally beats stopping by at least 2.669 points.
+Requiring a draw whenever protected leaves the optimum unchanged.
+Yet a forced triple can consume SC on one duplicate and bust on
+the next. How often does the override cost a player the round?
 
-Across full-score cutoffs 24--32, +SC raises the mean round score by
-1.131 points on average. At cutoff 27, +SC adds 1.168 points (from
-20.682 to 21.850) and increases the seven-number finish rate by a
-factor of 48 (from 0.0254\% to 1.2236\%). The 15-point bonus accounts
-for only $15(0.012236-0.000254)\approx0.180$ points of that gain.
-Additional scoring cards account for 0.989 points, calculated before rounding.
+Number-only 24 plain stops with SC in 6.741\% of rounds. Until
+that decision both variants follow the same path. The plain rule
+always survives from there, so dividing the drop in survival by
+the probability of a protected stop gives the conditional bust
+risk: $\frac{0.701763-0.700272}{0.067413}\approx2.21\%$.
+Across all rounds the override adds 0.841 points, of which 0.137
+come from the higher probability of earning the 15-point bonus.
 
-Fig.~\ref{fig:sevens} shows the trade-off in chasing Flip 7: Always
-draw attains the model's upper bound of 11.772\% seven-number finishes
-(versus 8.661\% without SC), yet earns just 8.733 points per round because
-it busts on 88.23\% of rounds.
+Always draw maximizes the chance of collecting seven numbers
+(8.829\%, Fig.~\ref{fig:sevens}) but busts in 74.21\% of rounds
+and earns only 9.833 points on average.
 
 \begin{figure}[t]
 \centering
@@ -363,19 +379,18 @@ solo round, including busts and voluntary stops in the denominator (log scale).}
 \end{figure}
 
 \subsection{Number-Only and Full-Score Cutoffs}
-Among the cutoffs tested, number-only 25~+SC earns 22.15287 points per
-round and full-score 27~+SC earns 21.85043, the highest means in their
-respective classes (Fig.~\ref{fig:bases}). The number-only rule gains
-0.302 points over the full-score rule and falls 0.098 points short of
-the Bellman optimum. Both rules produce similar seven-number finish
-rates (1.220\% and 1.224\%, respectively).
+Among cutoffs 15--40, number-only 24~+SC earns 20.205410 points
+per round, just 0.000182 more than 23~+SC. Stopping at 23 instead
+improves survival by 2.34 percentage points. The best full-score
++SC cutoff is 26 at 19.979774 points (Fig.~\ref{fig:bases}).
+Without the override, the best cutoffs are 25 for numbers alone
+and 27 for the full score.
 
 The number-only rule avoids some early stops on hands with a multiplier.
-For example, $\{12,8,\times 2\}$ scores 40 points, so full-score 27~+SC
-stops. Number-only 25~+SC draws because the numbers sum to 20. In the
-one-step calculation, only 18 of the 91 unseen cards are duplicates,
-and the multiplier doubles the value of each new number. The expected
-gain is $[2(650-144-64)+30-18(40)]/91\approx 2.13$ points.
+For example, $\{12,8,\times 2\}$ scores 40 points, so full-score 26~+SC
+stops. Number-only 24~+SC draws because the numbers sum to 20.
+Only 18 of the 91 unseen cards are immediate duplicates,
+and the multiplier doubles the value of each new number.
 Additive modifiers, by contrast, increase the points at risk on a bust
 without increasing the value of new numbers.
 
@@ -389,11 +404,11 @@ with (A) and without (B) the +SC override. Both panels use the same scale.}
 
 \subsection{Physical-Set Bias in Score Lookup}
 \label{sec:lookup}
-A shortcut is to average $G(H)$ over hands of one to six distinct
+A shortcut is to average one-turn gain over hands of one to six distinct
 number cards with the same sum $r$ and store one decision per sum.
 Weighting each hand by the number of ways to select its physical cards,
 $w(H)=\prod_{v\in H}w_v$, gives a positive mean gain through $r=31$
-($+0.436$ points), suggesting a cutoff of 32.
+($+0.393$ points), suggesting a cutoff of 32.
 
 In a shuffled deck, the probability that the first $k$ cards form
 hand $H$ in any order is $w(H)/\binom{94}{k}$. The denominator matters
@@ -401,13 +416,13 @@ when comparing hands of different sizes. At a sum of 31, six-card hands
 receive 52.3\% of the weight under physical-set weighting but only
 0.97\% under random-prefix weighting (Fig.~\ref{fig:weights}). These
 hands are one new number away from the 15-point bonus. Weighting by
-prefix probability reduces the mean gain at 31 to $-4.700$ points and
-lowers the first sum with negative mean gain from 32 to 24.
+prefix probability reduces the mean gain at 31 to $-5.225$ points and
+lowers the first sum with negative mean gain from 32 to 23.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{weights.pdf}
-\caption{One-step gain averaged by number sum under physical-set weights vs.\ true random-prefix weights (neither curve models prior voluntary stops).}
+\caption{One-turn gain averaged by number sum under physical-set weights vs.\ random-prefix weights (neither curve models prior voluntary stops).}
 \label{fig:weights}
 \end{figure}
 
@@ -640,47 +655,35 @@ Focal & Opponent & Win (\%) & Opp.\ (\%) & Gap $\pm$ 95\% margin \\
 \end{table}
 
 \section{Practical Recommendations and Limits}
-For a simple stopping rule, add only the number cards and keep drawing
-while holding Second Chance. Use 25 to earn points in the simplified
-solo model. Against the number-only +SC field, use 25 at three
-players, 26 at four or five, 27 at six or seven, 28 at eight or nine,
-and 29 from ten through 18. Against the nine-policy pool, 26 performed
-best among the four candidates. That experiment did not test the
-size-dependent rules.
-The +SC override is safe
-in the solo model after reaching the cutoff. In multiplayer play, a
-forced sequence may require further draws after protection is spent.
+Count only numbers and draw while protected. For solo points, stop
+at 24; 23 scores almost as well. Against the number-only +SC field,
+start at 24 and add one per pair of players, up to 29. Against the
+nine-policy pool, 26 led four candidates; we did not test size-dependent
+rules there. Forced draws can outlast protection in both settings.
 
 \subsection{Banked Scores and Future Work}
 Banked totals can change a stopping decision. Suppose you are the last
 active player. You have banked 151 points and hold $\{8,9,10,11,12\}$
 (50 points, no protection). The leading opponent has finished the round
 with 202 points in total. Stopping at 201 guarantees a loss.
-In the hand-aware approximation, 33
-of the 89 cards outside your hand would put you ahead immediately: 27
-number cards of ranks 2--7 and six modifiers. Drawing a 1 would tie.
-The estimated immediate gain is $(140+30+50-45\cdot50)/89\approx-22.81$
-points. Despite this negative expectation, drawing is the only way to
-stay in contention. The fraction $33/89$ measures only the chance of
-taking the lead on the next draw under this approximation. It ignores
-other visible cards and assigns zero immediate gain to Freeze and Flip Three.
+Drawing is the only way to stay in contention. A 1 would tie the
+leader and any number from 2 to 7 would put you ahead immediately.
+For comparison, with only these five cards removed from a fresh
+deck, the solo value of drawing and then playing optimally is
+23.932 points below the value of stopping. The multiplayer odds
+depend on which cards remain in the shared deck.
 
-The same 70-point deficit has different implications at 0--70 and
-120--190. In the first case there is time to recover across rounds.
-In the second, the leader can end the game by banking ten more points
-if nobody catches up. Even a total above 200 can be insufficient.
-A player deciding whether to bank 205 must distinguish an opponent
-who has secured 202 from one who can still draw past 205. A separate
-study could compare policies that use the deficit, distance to 200,
-secured totals above 200, and the hands of opponents still active.
+At 0--70 there is time to recover. At 120--190 the same deficit
+can become decisive in ten points. Future work could test how
+the deficit, distance to 200, secured scores and opponents' active
+hands change the optimal stopping decision.
 
 \appendix[Results by Table Size and Reproducibility]
 The \href{https://github.com/chrisb09/flip7}
-{project repository} contains the code, data, hashes, and rebuild
-instructions in the \texttt{paper/} directory. All multiplayer
-experiments use the same C++17 engine. Base seeds are 20261227001
+{project repository} provides code, data and rebuild instructions.
+Base seeds are 20270102 (solo check), 20261227001
 (number-only), 20261237001 (four families), and 20261227 (matched
-tables and matchups). The supplied data cover cutoffs 15--40.
+tables and matchups).
 
 \begin{table}[!t]
 \centering

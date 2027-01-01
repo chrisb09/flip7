@@ -4,8 +4,8 @@
 [Paper (PDF)](flip7.pdf) · [Offline web edition](site/index.html) ·
 [Multiplayer data](expanded/data/) · [Results and figures](expanded/results/)
 
-The paper covers 993,183,385 multiplayer games. The exact solo
-results are unchanged. Run the commands below from `flip7/paper/`.
+The paper covers 993,183,385 multiplayer games and an exact
+[94-card solo model](solo/). Run the commands below from `flip7/paper/`.
 
 ## Read or rebuild
 
@@ -35,7 +35,23 @@ The website build copies the checked-in PDF. To edit the flyer, update
 [`flyer.py`](flyer.py) and run `python3 flyer.py` before `python3 website.py`.
 The flyer generator needs Python's `reportlab` and `qrcode`, Fontconfig
 (`fc-match`), and the Space Grotesk and Lato TrueType fonts. It reads the
-stopping rules and strategy comparison from `expanded/results/`.
+multiplayer rules and strategy comparison from `expanded/results/`.
+The solo text and two example hands use `solo/results.csv` and
+`solo/hands.csv`; update the rounded labels in `flyer.py` if those change.
+
+## Full-deck solo results
+
+See [solo/README.md](solo/README.md) to recompute the exact values, run
+the card-by-card check and compare numerical precision. To verify the
+supplied data and regenerate the current table, figures, flyer and site:
+
+```sh
+python3 solo/verify.py
+python3 bonus.py
+python3 weights.py
+python3 flyer.py
+python3 website.py
+```
 
 ## Analyze the supplied simulations
 
@@ -193,8 +209,9 @@ Freeze and Flip Three target the active opponent with the highest modified
 hand score, otherwise self. Spare SC goes to the lowest-scoring active
 unprotected opponent, otherwise to discards. Target ties favor the lower
 seat index. Coin flip chooses uniformly among eligible recipients. No
-policy uses cumulative scores. One-step gain treats Freeze and Flip Three
-as inert when estimating the next draw from a fresh deck less one's hand.
+policy uses cumulative scores. One-step gain estimates only the immediate
+score change from the next card, using a fresh deck less one's hand.
+The engine resolves every action, including nested Flip Threes.
 
 Above 18 players the publisher recommends another deck. Even at smaller
 tables a requested draw can leave no legal card or produce a cycle. We
@@ -213,16 +230,15 @@ reference for the three conventions and passes recorded shuffles and
 choices to C++. It checks mechanics on 2,500 complete games, including 100
 18-seat Always draw stress cases. The replay bypasses the production RNG.
 
-## Solo results and historical study
+## Historical comparison: 88 effective cards
 
-Use a scratch copy of `paper/` when regenerating the solo inputs:
+The notebook comparison drops Freeze and Flip Three. The following
+commands regenerate historical results in a scratch copy of `paper/`:
 
 ```sh
 python3 exact.py --validate
 python3 hands.py --workers 2
 python3 sevens.py
-python3 bonus.py
-python3 weights.py
 python3 n15_40_figs.py
 ```
 
@@ -230,8 +246,8 @@ python3 n15_40_figs.py
 modifier placement. Compare `hands_cutoffs.csv` and `sevens.csv` on cutoff
 and +SC status for the number-only rules. `exact_results.json` includes
 two sets of 100,000-round full-score checks with seeds 20261213 and
-2026121401. The last command builds `solo_compact_rows.tex` and also
-regenerates historical multiplayer exhibits, which the new paper omits.
+2026121401. The last command builds the historical `solo_compact_rows.tex`
+and older multiplayer exhibits. The paper now reads `solo/rows.tex`.
 
 The exploratory notebook `../flip7.ipynb`, its source-only snapshot
 `reference_notebook.ipynb`, older multiplayer drivers, and the 3–8-player

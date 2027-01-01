@@ -183,10 +183,10 @@ def front():
     lines(147, 665, ["Solange du die Karte hast, ziehst du auch über dem Stoppwert.",
                      "Eine doppelte Zahl kostet dich nur den Schutz. Musst du danach",
                      "noch weitere Karten ziehen, kannst du trotzdem leer ausgehen."], 11.7, 16, "Body", WHITE)
-    text(L, 755, "99,6 %", 28, "Title", BLUE)
-    lines(L + 116, 744, ["des optimalen Punkteschnitts erreichst du im Solomodell mit Stopp",
-                         "bei 25 und der Schutzregel: 22,15 statt 22,25 Punkte pro Runde.",
-                         "In diesem Modell haben Freeze und Flip Three keine Wirkung."], 11, 14, "Body", GREY)
+    text(L, 755, "99,5 %", 28, "Title", BLUE)
+    lines(L + 116, 744, ["des optimalen Punkteschnitts erreichst du allein mit allen 94 Karten.",
+                         "Steig ab einer Zahlensumme von 24 aus und zieh mit Schutz weiter.",
+                         "Das ergibt im Schnitt 20,21 Punkte pro Runde. Optimal wären 20,30."], 11, 14, "Body", GREY)
     line(L, 788, R, 788)
     text(L, 808, "Flip 7   /   Die Faustregel für 3 bis 18 Personen", 10, "Bold", GREY)
     text(R, 808, "Auf der Rückseite: Welche Regel liegt vorn?", 10, "Heavy", BLUE, "right")
@@ -243,16 +243,16 @@ def back():
                          "Stoppwert anpasste, gewann rund 14 von 10.000 Partien mehr als mit festem Stopp",
                          "bei 27. Der Preis dafür: In 100 Runden platzte die eigene Hand etwa zweimal öfter."], 11.4, 14)
     text(L, 439, "Zweimal 24. Gleiche Aussichten?", 23, "Title")
-    lines(L, 461, ["Nimm jeweils drei Karten aus einem vollen Stapel. In beiden Fällen würdest du bei 21 der",
-                   "91 übrigen Karten platzen. Wie verändert sich dein Punktestand nach einem weiteren Zug?"], 11.6, 16)
-    for x, values, score, color in [(L, (1, 11, 12), "−0,73", "#AB3728"), (310, (7, 8, 9), "+0,07", TEAL)]:
+    lines(L, 461, ["Du spielst allein. Bei beiden Händen lassen dich 21 der 91 übrigen Karten sofort platzen.",
+                   "Was bringt es, jetzt zu ziehen und danach bis zum Rundenende optimal zu spielen?"], 11.6, 16)
+    for x, values, score, color in [(L, (1, 11, 12), "−0,56", "#AB3728"), (310, (7, 8, 9), "+0,28", TEAL)]:
         for i, n in enumerate(values):
             card(x + 21 + 44 * i, 525, 36, 0, str(n), [BLUE, MINT, MANGO][i], WHITE if i == 0 else INK, True)
         text(x + 148, 525, score, 23, "Title", color)
         text(x + 148, 541, "Punkte im Mittel", 10.6, "Bold", GREY)
     line(W / 2, 499, W / 2, 551)
-    lines(L, 573, ["Im Spiel gibt es elf 11er und zwölf 12er. Links kostet dich jede weitere 11 oder 12 die",
-                   "Runde, rechts bringt sie viele Punkte. Freeze und Flip Three zählen hier als neutrale Züge."],
+    lines(L, 573, ["Links lohnt es sich, die 24 Punkte zu sichern. Rechts lohnt sich das Risiko: Alle elf 11er",
+                   "und zwölf 12er sind noch im Stapel. Jede dieser Karten bringt dir viele Punkte."],
           11.4, 15)
     box(L, 611, R - L, 105, 12, INK)
     text(L + 16, 640, "201 : 202", 23, "Title", MANGO)
